@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#080a0c">
+    <meta name="description" content="delete-rm 的个人主页：在 macOS 上做原生、克制、完整的小工具。微信机器人、iOS 定位模拟器与 ncmdump GUI。">
+    <meta property="og:title" content="delete-rm — 把复杂的事，做得安静。">
+    <meta property="og:description" content="macOS 原生小工具与 AI 自动化。Execute deletion. No rollback.">
+    <meta property="og:type" content="website">
+    <title>delete-rm — 把复杂的事，做得安静。</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23eafcff'/%3E%3Cstop offset='.55' stop-color='%2399d6e7'/%3E%3Cstop offset='1' stop-color='%234b5d75'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230c1115'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-size='32' fill='url(%23g)'%3ED%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./assets/base.css">
+    <link rel="stylesheet" href="./assets/home.css">
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true">
+      <div class="aurora aurora-a"></div>
+      <div class="aurora aurora-b"></div>
+      <div class="aurora aurora-c"></div>
+    </div>
+
+    <div class="nav-wrap" data-nav-wrap>
+      <div class="container">
+        <header class="nav glass">
+          <a class="brand" href="#top" aria-label="delete-rm 首页">
+            <span class="brand-mark" aria-hidden="true"><span>D</span></span>
+            <span class="brand-name">
+              <strong>delete-rm</strong>
+              <small>MACOS / AI / TINY TOOLS</small>
+            </span>
+          </a>
+          <nav class="nav-links" data-nav-links aria-label="主页导航">
+            <a href="#work">项目</a>
+            <a href="#field-notes">近况</a>
+            <a href="#process">制作现场</a>
+            <a href="#contact">联系</a>
+          </nav>
+          <div class="nav-actions">
+            <span class="nav-clock">LOCAL <span data-clock>00:00:00</span></span>
+            <a class="icon-link" href="https://github.com/delete-rm" target="_blank" rel="noreferrer" aria-label="打开 GitHub">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.9c0-1.1.1-1.5-.5-2.2 3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.3 4 4.9 4.9 0 0 0 19.1.2S18-.1 15 1.7a13.4 13.4 0 0 0-7 0C5 .1 3.9.2 3.9.2A4.9 4.9 0 0 0 3.7 4a5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7-.6.7-.6 1.4-.5 2.2V21"/>
+              </svg>
+            </a>
+            <button class="icon-button nav-toggle" type="button" data-nav-toggle aria-label="展开导航" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+      </div>
+    </div>
+
+    <main id="top">
+      <section class="hero container">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="eyebrow">PERSONAL INDEX / 2026</span>
+            <span class="chip"><span class="status-dot"></span>在线 · 正在构建</span>
+          </div>
+          <h1>
+            <span class="line">把复杂的事，</span>
+            <span class="line"><span class="glass-word">做得安静。</span></span>
+          </h1>
+          <p class="hero-intro">
+            我是 <strong>Delete / delete-rm</strong>，在 Mac 上做原生、克制、完整的小工具。
+            从微信 AI、定位模拟到音频转换，偏好<strong>本地优先</strong>，也喜欢把难用的流程收进一个干净的窗口。
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#work">
+              看我的作品
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M5 12h14m-5-5 5 5-5 5"/>
+              </svg>
+            </a>
+            <a class="btn" href="https://github.com/delete-rm" target="_blank" rel="noreferrer">
+              GitHub
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M7 17 17 7M8 7h9v9"/>
+              </svg>
+            </a>
+          </div>
+          <div class="hero-meta">
+            <div class="hero-meta-item">
+              <strong>04</strong>
+              <span>PUBLIC REPOS</span>
+            </div>
+            <div class="hero-meta-item">
+              <strong>03</strong>
+              <span>FEATURED TOOLS</span>
+            </div>
+            <div class="hero-meta-item">
+              <strong>MAC</strong>
+              <span>FIRST, LOCAL FIRST</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-stage" aria-label="个人身份视觉">
+          <div class="stage-word" aria-hidden="true">DELETE</div>
+          <div class="portrait-orbit" aria-hidden="true"></div>
+          <div class="orbit-label orbit-label-a">
+            <span class="status-dot"></span>
+            AI AUTOMATION
+          </div>
+          <div class="orbit-label orbit-label-b">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="m8 9-4 3 4 3m8-6 4 3-4 3M14 5l-4 14"/>
+            </svg>
+            OBJECTIVE-C / PYTHON
+          </div>
+          <div class="orbit-label orbit-label-c">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M12 3v18M3 12h18"/>
+            </svg>
+            NO ROLLBACK
+          </div>
+          <div class="portrait-shell">
+            <img src="./assets/avatar.jpg" alt="delete-rm 的头像：戴着蓝色帽子的白色毛绒玩偶" width="460" height="460">
+          </div>
+          <div class="identity-card glass">
+            <div class="identity-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M8 4h8a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/>
+                <path d="M9 9h6M9 13h4"/>
+              </svg>
+            </div>
+            <div class="identity-copy">
+              <span>NOW BUILDING</span>
+              <strong>wechat-macos-bot</strong>
+            </div>
+            <div class="identity-time"><span data-clock>00:00:00</span><br>UTC+8</div>
+          </div>
+        </div>
+        <a class="scroll-cue" href="#work">
+          <span class="scroll-cue-line"></span>
+          SCROLL TO EXPLORE
+        </a>
+      </section>
+
+      <div class="container">
+        <section class="manifesto reveal" aria-label="个人宣言">
+          <div class="manifesto-main glass">
+            <p>“真正的 Delete，是连遗憾都一并抹除。<span>在代码世界里没有撤回键，所以交付要足够干净。”</span></p>
+            <small>EXECUTE DELETION / NO ROLLBACK</small>
+          </div>
+          <div class="manifesto-side glass">
+            <span class="chip"><span class="status-dot"></span>OPEN TO EXPERIMENTS</span>
+            <div>
+              <strong>少数派</strong>
+              <span>做少一点，但做完整。</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="section container" id="work">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-index">01 / SELECTED WORK</span>
+            <h2 class="section-title">能用的界面，<br><span class="thin">才值得被记住。</span></h2>
+          </div>
+          <p class="section-lead">
+            三个项目都从一件具体的小麻烦出发。下面不是截图，是可以直接点开、操作、观察状态变化的交互演示。
+          </p>
+        </div>
+
+        <div class="project-grid">
+          <article class="project-card project-wechat glass reveal">
+            <div class="project-preview" aria-hidden="true">
+              <div class="mini-app">
+                <div class="mini-rail">
+                  <div class="mini-rail-line"></div>
+                  <div class="mini-rail-line"></div>
+                  <div class="mini-rail-line"></div>
+                  <div class="mini-rail-line"></div>
+                  <div class="mini-rail-line"></div>
+                </div>
+                <div class="mini-thread">
+                  <div class="mini-bubble out">这张图里是什么？</div>
+                  <div class="mini-bubble ai">一只戴蓝帽子的白色毛绒玩偶，正趴在书桌前。</div>
+                  <div class="mini-bubble out">今天先记住这件事。</div>
+                  <div class="mini-typing"><i></i><i></i><i></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="project-body">
+              <div>
+                <div class="project-kicker">
+                  <span class="chip">AI / WECHAT</span>
+                  <span class="year">2026.12 · PYTHON</span>
+                </div>
+                <h3 class="project-title">微信机器人</h3>
+                <p class="project-copy">让微信小号真正“看懂”图片、表情和语音，带长期记忆、分群人设与本地管理界面。</p>
+              </div>
+              <a class="project-open" href="./lab/wechat.html" aria-label="打开微信机器人交互演示">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9"/>
+                </svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="project-card project-locator glass reveal">
+            <div class="project-preview" aria-hidden="true">
+              <div class="mini-map">
+                <svg class="mini-map-svg" viewBox="0 0 500 330">
+                  <path class="road" d="M-30 88C98 66 126 152 248 133s155-90 285-55"/>
+                  <path class="road" d="M72 -20c34 87 45 157 12 236s-5 106 20 142"/>
+                  <path class="road" d="M314 -10c-24 76 8 108-19 176s-27 123 0 190"/>
+                  <path class="route" d="M112 238c35-48 39-85 84-102s81 3 99-36 80-49 115-27"/>
+                </svg>
+                <div class="mini-pin"></div>
+                <div class="mini-map-label"><i></i>28.1614, 113.3634 / CAMPUS LOOP</div>
+              </div>
+            </div>
+            <div class="project-body">
+              <div>
+                <div class="project-kicker">
+                  <span class="chip">MACOS / IOS</span>
+                  <span class="year">2026.11 · JAVASCRIPT</span>
+                </div>
+                <h3 class="project-title">iOS 定位</h3>
+                <p class="project-copy">地图选点、一键传送、校园路线回放。给 iPhone 和 Android 共用一套克制的本地界面。</p>
+              </div>
+              <a class="project-open" href="./lab/locator.html" aria-label="打开 iOS 定位交互演示">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9"/>
+                </svg>
+              </a>
+            </div>
+          </article>
+
+          <article class="project-card project-ncmdump glass reveal">
+            <div class="project-preview" aria-hidden="true">
+              <div class="mini-ncm">
+                <div class="mini-ncm-zone">
+                  <div class="mini-ncm-file">
+                    <span class="mini-ncm-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>
+                      </svg>
+                    </span>
+                    <div>
+                      <span>夜航星.ncm</span>
+                      <small>8.4 MB · 正在解密</small>
+                    </div>
+                  </div>
+                  <div class="mini-wave">
+                    <i style="--h:20%"></i><i style="--h:42%"></i><i style="--h:70%"></i><i style="--h:34%"></i>
+                    <i style="--h:58%"></i><i style="--h:88%"></i><i style="--h:48%"></i><i style="--h:74%"></i>
+                    <i style="--h:28%"></i><i style="--h:54%"></i><i style="--h:80%"></i><i style="--h:40%"></i>
+                    <i style="--h:66%"></i><i style="--h:24%"></i><i style="--h:50%"></i><i style="--h:74%"></i>
+                  </div>
+                </div>
+                <div class="mini-ncm-side">
+                  <div class="mini-ring"><span>78%</span></div>
+                  <p>NCM → FLAC<br>LOCAL ONLY</p>
+                </div>
+              </div>
+            </div>
+            <div class="project-body">
+              <div>
+                <div class="project-kicker">
+                  <span class="chip">MACOS / AUDIO</span>
+                  <span class="year">2026.11 · OBJECTIVE-C</span>
+                </div>
+                <h3 class="project-title">ncmdump GUI</h3>
+                <p class="project-copy">把网易云音乐的 .ncm 批量还原成 mp3 / flac，拖进窗口就好，安全删源、失败重试、逐条日志都在一个原生 App 里。</p>
+              </div>
+              <a class="project-open" href="./lab/ncmdump.html" aria-label="打开 ncmdump 交互演示">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9"/>
+                </svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section container" id="field-notes">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-index">02 / FIELD NOTES</span>
+            <h2 class="section-title">我最近<br><span class="thin">在折腾什么。</span></h2>
+          </div>
+          <p class="section-lead">
+            不追求“全栈叙事”。更多时候，是在修一个失败重试、校验一个构建号，或者把一条看不见的链路拆开。
+          </p>
+        </div>
+
+        <div class="notes-grid">
+          <div class="notes-column">
+            <div class="note-card note-quote glass reveal">
+              <div class="quote-fade" aria-hidden="true"></div>
+              <span class="eyebrow">A SMALL PRINCIPLE</span>
+              <blockquote>先让它<br><span>真的能用。</span><br>再让它好看。</blockquote>
+              <span class="chip">LOCAL FIRST / CLEAN EXIT</span>
+            </div>
+            <div class="note-card glass reveal">
+              <span class="section-index">CURRENTLY / 2026.12</span>
+              <h3>在学，也在补课。</h3>
+              <div class="now-list">
+                <div class="now-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M4 5h16v14H4zM8 9h8M8 13h5"/>
+                  </svg>
+                  <span>Objective-C / AppKit</span>
+                  <span>DAILY</span>
+                </div>
+                <div class="now-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/>
+                  </svg>
+                  <span>音视频格式与容器</span>
+                  <span>LEARNING</span>
+                </div>
+                <div class="now-row">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M8 6h8M8 12h8M8 18h5"/><rect x="3" y="3" width="18" height="18" rx="4"/>
+                  </svg>
+                  <span>让本地工具体验更完整</span>
+                  <span>ONGOING</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="note-card timeline-card glass reveal">
+            <span class="section-index">ACTIVITY / SELECTED</span>
+            <h3>近期动作</h3>
+            <div class="timeline">
+              <div class="timeline-item" data-latest="true">
+                <span class="timeline-date">12.01</span>
+                <div class="timeline-body">
+                  <strong>wechat-macos-bot</strong>
+                  <p>继续打磨 macOS 微信机器人：多模态理解、记忆分层、本地 Web 管理界面。</p>
+                </div>
+                <span class="timeline-tag">REPO</span>
+              </div>
+              <div class="timeline-item">
+                <span class="timeline-date">11.30</span>
+                <div class="timeline-body">
+                  <strong>ios-locator</strong>
+                  <p>补齐 Android 支持，统一 iOS / Android 的定点传送与路线回放。</p>
+                </div>
+                <span class="timeline-tag">REPO</span>
+              </div>
+              <div class="timeline-item">
+                <span class="timeline-date">11.29</span>
+                <div class="timeline-body">
+                  <strong>个人主页 · Codex 重制</strong>
+                  <p>把课堂作业的旧工作流迁移到 Codex，重新设计视觉与三套产品交互。</p>
+                </div>
+                <span class="timeline-tag">THIS PAGE</span>
+              </div>
+              <div class="timeline-item">
+                <span class="timeline-date">11.11</span>
+                <div class="timeline-body">
+                  <strong>ncmdump-gui</strong>
+                  <p>首个版本：原生 AppKit 界面、批量队列、安全删源与 universal2 构建。</p>
+                </div>
+                <span class="timeline-tag">RELEASE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section container" id="process">
+        <div class="section-head reveal">
+          <div>
+            <span class="section-index">03 / MADE WITH CODEX</span>
+            <h2 class="section-title">这次不是<br><span class="thin">交一张截图。</span></h2>
+          </div>
+          <p class="section-lead">
+            这页从资料整理、结构设计到浏览器验收，都在 Codex 里完成。Skill 负责方法与界面，MCP 和浏览器负责把资料变成可验证的结果。
+          </p>
+        </div>
+
+        <div class="process-grid">
+          <div class="terminal glass reveal">
+            <div class="terminal-bar">
+              <div class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span>codex / personal-site</span>
+            </div>
+            <div class="terminal-body">
+              <div class="term-line"><span class="term-comment"># bootstrap the new personal site</span></div>
+              <div class="term-line"><span class="term-prompt">$</span><span>codex</span></div>
+              <div class="term-line"><span class="term-prompt">›</span><span>读取 GitHub 主页与三个仓库</span></div>
+              <div class="term-line"><span class="term-ok">✓</span><span class="term-value">wechat-macos-bot / ios-locator / ncmdump-gui</span></div>
+              <div class="term-line"><span class="term-prompt">›</span><span>应用 <span class="term-key">Skill</span>：页面结构、液态玻璃与交互</span></div>
+              <div class="term-line"><span class="term-ok">✓</span><span class="term-value">responsive layout / motion / accessibility</span></div>
+              <div class="term-line"><span class="term-prompt">›</span><span>连接 <span class="term-key">MCP</span>：读取资料并组织交付</span></div>
+              <div class="term-line"><span class="term-ok">✓</span><span class="term-value">3 interactive product demos</span></div>
+              <div class="term-line"><span class="term-prompt">›</span><span>用真实浏览器检查点击、键盘和窄屏</span></div>
+              <div class="term-line"><span class="term-ok">✓</span><span class="term-value">desktop / mobile / reduced motion</span></div>
+              <div class="term-line"><span class="term-prompt">$</span><span>ready to delete the old version<span class="cursor" aria-hidden="true"></span></span></div>
+            </div>
+          </div>
+          <div class="process-cards">
+            <div class="process-card glass reveal">
+              <div class="process-card-top">
+                <div class="process-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="m4 7 8 4 8-4M12 11v10"/>
+                  </svg>
+                </div>
+                <span class="chip">SKILL</span>
+              </div>
+              <div>
+                <h3>用方法，而不是模板。</h3>
+                <p>先定义信息层级与交互，再把液态玻璃作为材质系统，而不是到处叠磨砂层。</p>
+                <div class="process-tags"><span class="chip">STRUCTURE</span><span class="chip">VISUAL</span><span class="chip">MOTION</span></div>
+              </div>
+            </div>
+            <div class="process-card glass reveal">
+              <div class="process-card-top">
+                <div class="process-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>
+                  </svg>
+                </div>
+                <span class="chip">MCP + BROWSER</span>
+              </div>
+              <div>
+                <h3>每个状态，都要能被看到。</h3>
+                <p>按钮不是装饰：会真的发消息、传送、跑路线、排队转换。最后在 1440px 与 390px 两档验收。</p>
+                <div class="process-tags"><span class="chip">GITHUB</span><span class="chip">CHROME</span><span class="chip">QA</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section container" id="contact">
+        <div class="contact glass reveal">
+          <div class="contact-top">
+            <span class="eyebrow">04 / SAY HI</span>
+            <span class="chip"><span class="status-dot"></span>AVAILABLE FOR SMALL IDEAS</span>
+          </div>
+          <h2>有个小麻烦？<br><span>聊聊怎么删掉它。</span></h2>
+          <div class="contact-bottom">
+            <div class="contact-links">
+              <a class="btn btn-primary" href="mailto:huangchenyizhe@163.com">
+                huangchenyizhe@163.com
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M4 6h16v12H4zM4 7l8 6 8-6"/>
+                </svg>
+              </a>
+              <a class="btn" href="https://github.com/delete-rm" target="_blank" rel="noreferrer">
+                github.com/delete-rm
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9"/>
+                </svg>
+              </a>
+            </div>
+            <p class="contact-note">偏好 macOS、效率工具、AI 自动化与那些“只差一个好界面”的小项目。通常会用一个小原型回复。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer container">
+      <div class="footer-inner">
+        <span>© 2026 delete-rm · Built in Codex with Skill + MCP</span>
+        <div class="footer-links">
+          <a href="#top">回到顶部</a>
+          <a href="mailto:huangchenyizhe@163.com">Email</a>
+          <a href="https://github.com/delete-rm" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast" data-toast role="status" aria-live="polite"></div>
+    <script src="./assets/site.js"></script>
+  </body>
+</html>
