@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#080a0c">
+    <meta name="description" content="iOS 定位交互演示：地图选点、一键传送、校园路线回放。">
+    <title>iOS 定位 · delete-rm</title>
+    <link rel="stylesheet" href="../assets/base.css">
+    <link rel="stylesheet" href="../assets/lab.css">
+    <link rel="stylesheet" href="../assets/locator.css">
+  </head>
+  <body class="lab-body">
+    <div class="ambient" aria-hidden="true">
+      <div class="aurora aurora-a" style="opacity:.2;filter:blur(84px)"></div>
+      <div class="aurora aurora-b" style="opacity:.22"></div>
+    </div>
+
+    <div class="lab-nav" data-nav-wrap>
+      <div class="container">
+        <header class="lab-nav-inner glass">
+          <a class="lab-back" href="../index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            返回主页
+          </a>
+          <div class="lab-nav-title">
+            <span class="brand-mark" style="width:25px;height:25px;border-radius:8px;border-color:rgba(185,200,255,.3);background:rgba(150,175,255,.1)"><span style="font-size:14px;color:#c6d2ff">L</span></span>
+            <span>iOS 定位</span>
+            <em>LAB / 02</em>
+          </div>
+          <div class="lab-nav-actions">
+            <a class="btn" href="https://github.com/delete-rm/ios-locator" target="_blank" rel="noreferrer">
+              <span class="optional">源码</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </header>
+      </div>
+    </div>
+
+    <main class="lab-shell container locator-shell">
+      <header class="lab-header locator-header">
+        <div class="lab-header-row">
+          <div>
+            <span class="eyebrow">PRODUCT DEMO / 02</span>
+            <h1>把地点，<br><span>变成参数。</span></h1>
+            <div class="lab-meta">
+              <span class="chip"><span class="status-dot"></span>DEVICE CONNECTED</span>
+              <span class="chip">iOS 27.0.1</span>
+              <span class="chip">DVT · LOCAL</span>
+            </div>
+            <div class="lab-lesson"><b>交互点</b> 切换地点、改配速，按播放看轨迹真的跑起来。</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:15px;align-items:flex-start">
+            <p class="lab-intro">
+              地图点选、一键传送、按真实配速回放路线。界面只监听 127.0.0.1，
+              所有位置会话都在这台 Mac 上建立与清理。
+            </p>
+            <div class="lab-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+              <span>地图为界面示意，使用虚构坐标，不包含真实的定位注入能力。</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="map-work glass reveal" aria-label="iOS 定位交互演示">
+        <aside class="map-controls" aria-label="定位参数">
+          <div class="map-window-bar">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="map-window-name">LOCATOR / SESSION 03</span>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="定位模式">
+            <button type="button" role="tab" aria-selected="true" data-mode="teleport">定点传送</button>
+            <button type="button" role="tab" aria-selected="false" data-mode="campus">校园跑</button>
+            <button type="button" role="tab" aria-selected="false" data-mode="route">路线模拟</button>
+          </div>
+
+          <div class="control-group">
+            <div class="control-group-title"><span>PLACE PRESET</span><span id="preset-zone">WGS-84</span></div>
+            <div class="place-options" id="place-options">
+              <button class="place-option" type="button" data-place="qilin" data-active="true">
+                <span class="place-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+                </span>
+                <span class="place-copy"><strong>启林南操场</strong><span>23.161409, 113.363423</span></span>
+              </button>
+              <button class="place-option" type="button" data-place="chengxi">
+                <span class="place-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+                </span>
+                <span class="place-copy"><strong>城西校区</strong><span>19.984208, 110.330758</span></span>
+              </button>
+              <button class="place-option" type="button" data-place="custom">
+                <span class="place-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+                </span>
+                <span class="place-copy"><strong>自定义坐标</strong><span>点击地图拾取点</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-group-title"><span>COORDINATE</span><span>EDITABLE</span></div>
+            <div class="coords">
+              <label class="coord-field"><span>LATITUDE</span><input id="lat-input" value="23.161409" inputmode="decimal"></label>
+              <label class="coord-field"><span>LONGITUDE</span><input id="lng-input" value="113.363423" inputmode="decimal"></label>
+            </div>
+            <div class="route-field">
+              <select id="route-shape" aria-label="路线形状">
+                <option value="loop">校园环线 · 闭合随机</option>
+                <option value="track">操场跑道 · 多圈换道</option>
+                <option value="points">打卡点连线 · 按顺序</option>
+              </select>
+            </div>
+            <div class="pace-row">
+              <label for="pace-range">平均配速</label>
+              <output id="pace-output">6'30" / km</output>
+            </div>
+            <input id="pace-range" type="range" min="300" max="570" step="10" value="390" aria-label="平均配速">
+          </div>
+
+          <div class="map-actions">
+            <button class="btn btn-primary" type="button" id="teleport-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+              <span id="teleport-label">传送到此位置</span>
+            </button>
+            <button class="btn clear-button" type="button" id="clear-btn">
+              清除模拟
+            </button>
+          </div>
+          <div class="device-row"><i></i><span id="device-state">iPhone 15 · DVT 会话就绪</span></div>
+        </aside>
+
+        <div class="map-stage" id="map-stage">
+          <div class="map-canvas" id="map-canvas">
+            <svg class="terrain-svg" viewBox="0 0 900 560" preserveAspectRatio="none" aria-hidden="true">
+              <path class="water" d="M-40 106 C120 142 142 72 251 96 S441 186 571 149 S744 52 957 111"></path>
+              <path class="water-inner" d="M-40 106 C120 142 142 72 251 96 S441 186 571 149 S744 52 957 111"></path>
+              <path class="park" d="M30 294c56-56 141-57 181-5s77 6 113 32-12 82-78 94-164-4-206-48-63-23-10-73Z"></path>
+              <path class="park" d="M629 290c43-37 93-54 157-27s77 66 53 106-86 66-153 47-116-52-98-89 21-20 41-37Z"></path>
+              <path class="road" d="M-25 426C106 394 165 442 260 411s124-21 181 20 131 33 204 10 157-8 293 35"></path>
+              <path class="road" d="M155-20c26 99 3 153 43 204s65 53 55 125-36 108 20 181 43 101 20 130"></path>
+              <path class="road" d="M631-30c-8 83-50 103-35 169s61 97 47 158-13 105-55 132-63 70-47 162"></path>
+              <path class="road-fine" d="M-20 218c116 13 162-28 260-3s142 48 245 23 147-43 243-13 132 21 208 7"></path>
+              <path class="road-fine" d="M374-20c-20 73 34 112 12 183s-32 111 20 166 54 114 22 183"></path>
+              <path class="road-fine" d="M798-20c-18 97 25 123 7 192s-58 85-31 156 16 115 53 162"></path>
+              <rect class="block" x="73" y="178" width="91" height="55" rx="4" transform="rotate(-9 73 178)"></rect>
+              <rect class="block" x="101" y="246" width="62" height="31" rx="3" transform="rotate(-9 101 246)"></rect>
+              <rect class="block-strong" x="309" y="109" width="117" height="62" rx="4" transform="rotate(6 309 109)"></rect>
+              <rect class="block" x="332" y="190" width="66" height="36" rx="3" transform="rotate(6 332 190)"></rect>
+              <rect class="block" x="696" y="93" width="94" height="51" rx="4" transform="rotate(-13 696 93)"></rect>
+              <rect class="block-strong" x="706" y="172" width="65" height="45" rx="3" transform="rotate(-13 706 172)"></rect>
+              <rect class="block" x="522" y="391" width="100" height="38" rx="3" transform="rotate(10 522 391)"></rect>
+              <rect class="block" x="639" y="401" width="52" height="28" rx="3" transform="rotate(10 639 401)"></rect>
+              <rect class="block" x="84" y="455" width="94" height="45" rx="3" transform="rotate(-5 84 455)"></rect>
+              <rect class="block-strong" x="286" y="412" width="62" height="82" rx="3" transform="rotate(-5 286 412)"></rect>
+              <path class="route-glow" id="route-glow" d="M152 380 C217 326 222 279 294 259 S406 282 451 330 S540 382 598 328 S641 222 733 203"></path>
+              <path class="route" id="route-path" d="M152 380 C217 326 222 279 294 259 S406 282 451 330 S540 382 598 328 S641 222 733 203"></path>
+              <path class="route-progress" id="route-progress" d=""></path>
+            </svg>
+            <div class="map-pin" id="map-pin"></div>
+            <div class="map-pin-label" id="map-pin-label">启林南操场 · 23.1614, 113.3634</div>
+          </div>
+
+          <div class="map-top">
+            <div class="map-layers" aria-label="地图图层">
+              <button type="button" data-layer="map" data-active="true" aria-label="地图图层">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>
+              </button>
+              <button type="button" data-layer="satellite" aria-label="卫星图层">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2 2.4 3 5 3 8s-1 5.6-3 8c-2-2.4-3-5-3-8s1-5.6 3-8Z"/></svg>
+              </button>
+            </div>
+            <span class="map-coordinates" id="map-coordinates">23.161409° N · 113.363423° E</span>
+          </div>
+
+          <div class="device-card">
+            <div class="device-card-head">
+              <span>CONNECTED DEVICE</span>
+              <span class="device-connected"><i></i>READY</span>
+            </div>
+            <div class="device-info">
+              <span class="device-icon"></span>
+              <div>
+                <strong>iPhone 15</strong>
+                <span>iOS 27.0.1 · DVT</span>
+              </div>
+            </div>
+            <div class="device-status-row">
+              <span>DEVELOPER MODE</span>
+              <span id="device-mode">ON</span>
+            </div>
+            <div class="device-status-row">
+              <span>SESSION</span>
+              <span id="device-session">DVT-3F2A</span>
+            </div>
+          </div>
+
+          <div class="route-hud">
+            <button class="hud-play" type="button" id="play-btn" aria-label="播放路线">
+              <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg>
+            </button>
+            <div class="hud-progress">
+              <div class="hud-topline"><span id="hud-state">轨迹就绪 · 尚未开始</span><span id="hud-time">00:00 / 08:42</span></div>
+              <div class="hud-bar"><span id="hud-bar"></span></div>
+              <div class="hud-topline"><span>CAMPUS LOOP</span><span id="hud-distance">0.00 / 2.40 km</span></div>
+            </div>
+            <div class="hud-stats">
+              <div class="hud-stat"><span>PACE</span><strong id="hud-pace">6'30"</strong></div>
+              <div class="hud-stat"><span>SPEED</span><strong id="hud-speed">0.0</strong></div>
+            </div>
+          </div>
+          <div class="map-status"><i></i><span id="map-status-text">SIMULATION <strong>IDLE</strong></span></div>
+          <div class="locator-toast" id="locator-toast" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div class="locator-notes">
+        <div class="locator-note-card glass reveal">
+          <span class="chip">ONE SESSION · ONE LOCATION</span>
+          <h3>不是“瞬移”，是持续会话。</h3>
+          <p>每次传送都会结束上一个 DVT 会话再建立新会话，所以界面必须诚实地显示握手延迟和当前状态。校园跑则按 1 Hz 采样回放整条轨迹。</p>
+        </div>
+        <div class="locator-note-card glass reveal">
+          <span class="chip">HONEST ABOUT LIMITS</span>
+          <h3>能做的和不能做的。</h3>
+          <p>只改 CoreLocation。额外的 WiFi、基站、IP、加速度计校验仍可能识破模拟；界面会在开始前把边界说清楚，而不是承诺“全都能过”。</p>
+        </div>
+      </div>
+
+      <footer class="lab-footer-row">
+        <span>iOS 定位 · 交互概念演示 · 基于 delete-rm/ios-locator 的真实工作流</span>
+        <div class="lab-footer-links">
+          <a href="./wechat.html">上一个：微信机器人</a>
+          <a href="./ncmdump.html">下一个：ncmdump</a>
+          <a href="https://github.com/delete-rm/ios-locator" target="_blank" rel="noreferrer">GitHub ↗</a>
+        </div>
+      </footer>
+    </main>
+
+    <script src="../assets/site.js"></script>
+    <script src="../assets/locator.js"></script>
+  </body>
+</html>

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#080a0c">
+    <meta name="description" content="ncmdump GUI 交互演示：把 .ncm 拖入窗口，批量转换、失败重试与安全删源。">
+    <title>ncmdump GUI · delete-rm</title>
+    <link rel="stylesheet" href="../assets/base.css">
+    <link rel="stylesheet" href="../assets/lab.css">
+    <link rel="stylesheet" href="../assets/ncmdump.css">
+  </head>
+  <body class="lab-body">
+    <div class="ambient" aria-hidden="true">
+      <div class="aurora aurora-a" style="opacity:.16"></div>
+      <div class="aurora aurora-c" style="opacity:.23;background:conic-gradient(from 120deg,#31281e,#806544,#27232c,#806544,#31281e)"></div>
+    </div>
+
+    <div class="lab-nav" data-nav-wrap>
+      <div class="container">
+        <header class="lab-nav-inner glass">
+          <a class="lab-back" href="../index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+            返回主页
+          </a>
+          <div class="lab-nav-title">
+            <span class="brand-mark" style="width:25px;height:25px;border-radius:8px;border-color:rgba(242,200,148,.3);background:rgba(242,200,148,.1)"><span style="font-size:14px;color:#f2c894">N</span></span>
+            <span>ncmdump GUI</span>
+            <em>LAB / 03</em>
+          </div>
+          <div class="lab-nav-actions">
+            <a class="btn" href="https://github.com/delete-rm/ncmdump-gui" target="_blank" rel="noreferrer">
+              <span class="optional">源码</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+          </div>
+        </header>
+      </div>
+    </div>
+
+    <main class="lab-shell container ncm-shell">
+      <header class="lab-header ncm-header">
+        <div class="lab-header-row">
+          <div>
+            <span class="eyebrow">PRODUCT DEMO / 03</span>
+            <h1>把文件，<br><span>变成音乐。</span></h1>
+            <div class="lab-meta">
+              <span class="chip"><span class="status-dot"></span>APPKIT NATIVE</span>
+              <span class="chip">NCM → MP3</span>
+              <span class="chip">UNIVERSAL 2</span>
+            </div>
+            <div class="lab-lesson"><b>交互点</b> 点虚线区加入队列，再按“开始转换”。可试删除源文件。</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:15px;align-items:flex-start">
+            <p class="lab-intro">
+              一个不到几秒就能拖入的 macOS 原生小工具。队列、重试、日志与安全删源都在这里，
+              不需要 Homebrew，也不需要安装额外的运行时。
+            </p>
+            <div class="lab-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 8v4m0 4h.01"/><circle cx="12" cy="12" r="9"/></svg>
+              <span>演示使用本地生成的队列数据，不读取你的文件，也不会上传任何内容。</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="ncm-desktop glass reveal" aria-label="ncmdump 应用演示">
+        <div class="ncm-toolbar">
+          <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="ncm-toolbar-title">
+            <span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+            </span>
+            ncmdump
+          </div>
+          <span class="ncm-toolbar-caption">APPKIT / 1.5.0 CORE / LOCAL</span>
+          <div class="ncm-toolbar-actions">
+            <button type="button" aria-label="设置" data-ncm-settings>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+            </button>
+            <button type="button" aria-label="帮助" data-ncm-help>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-.9.7-1.6 1.3-1.6 2.6M12 17h.01"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="ncm-layout">
+          <div class="ncm-workspace">
+            <div class="dropzone" id="dropzone" data-dragging="false">
+              <input type="file" id="file-input" accept=".ncm,audio/*" multiple aria-label="选择 .ncm 文件">
+              <span class="drop-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 15v4h16v-4"/></svg>
+              </span>
+              <strong>把 .ncm 拖进来</strong>
+              <p>或点击选择文件 / 文件夹 · 支持 <b>批量</b> 与递归</p>
+              <small>文件只在本机处理 · 不联网</small>
+            </div>
+            <div class="ncm-list-wrap">
+              <div class="ncm-subhead">
+                <strong>转换队列</strong>
+                <span id="queue-caption">03 FILES / READY</span>
+              </div>
+              <div class="ncm-queue" id="queue" aria-live="polite">
+                <div class="ncm-row" data-state="ready" data-name="夜航星.ncm">
+                  <span class="ncm-file-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+                  </span>
+                  <span class="ncm-file-name"><strong>夜航星.ncm</strong><span>8.4 MB · 网易云音乐</span></span>
+                  <span class="ncm-row-bar"><span></span></span>
+                  <span class="ncm-row-status">READY</span>
+                </div>
+                <div class="ncm-row" data-state="ready" data-name="雨巷.ncm">
+                  <span class="ncm-file-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+                  </span>
+                  <span class="ncm-file-name"><strong>雨巷.ncm</strong><span>11.2 MB · 网易云音乐</span></span>
+                  <span class="ncm-row-bar"><span></span></span>
+                  <span class="ncm-row-status">READY</span>
+                </div>
+                <div class="ncm-row" data-state="ready" data-name="晚风.ncm">
+                  <span class="ncm-file-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+                  </span>
+                  <span class="ncm-file-name"><strong>晚风.ncm</strong><span>6.8 MB · 网易云音乐</span></span>
+                  <span class="ncm-row-bar"><span></span></span>
+                  <span class="ncm-row-status">READY</span>
+                </div>
+              </div>
+            </div>
+            <div class="ncm-options">
+              <label class="ncm-check"><input type="checkbox" id="delete-source"> 转换后删除源文件</label>
+              <label class="ncm-check"><input type="checkbox" checked> 保留子目录结构</label>
+              <label class="ncm-check"><span>失败重试</span>
+                <select class="ncm-select" aria-label="失败重试次数">
+                  <option>0</option>
+                  <option>1</option>
+                  <option selected>2</option>
+                  <option>5</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <aside class="ncm-sidebar" aria-label="转换概览">
+            <div class="ncm-summary-top">
+              <span>BATCH PROGRESS</span>
+              <b id="batch-percent">0%</b>
+            </div>
+            <div class="ncm-summary">
+              <div class="ncm-ring-wrap">
+                <div class="ncm-ring" id="ncm-ring" style="--percent:0"></div>
+                <div class="ncm-ring-copy">
+                  <strong id="ring-percent">00</strong>
+                  <span>PERCENT</span>
+                  <small id="ring-state">READY TO START</small>
+                </div>
+              </div>
+              <div class="ncm-state-grid">
+                <div class="ncm-state"><span>已处理</span><strong id="stat-processed">0</strong></div>
+                <div class="ncm-state"><span>队列</span><strong id="stat-queue">3</strong></div>
+                <div class="ncm-state" data-kind="done"><span>成功</span><strong id="stat-success">0</strong></div>
+                <div class="ncm-state" data-kind="fail"><span>失败</span><strong id="stat-fail">0</strong></div>
+              </div>
+            </div>
+            <div class="ncm-sidebar-actions">
+              <button class="btn btn-primary" type="button" id="start-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg>
+                <span>开始转换</span>
+              </button>
+              <button class="btn" type="button" id="retry-btn" disabled>
+                重试失败 (0)
+              </button>
+            </div>
+            <div class="ncm-teaser">
+              <span class="ncm-teaser-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
+              </span>
+              <div class="ncm-teaser-copy">
+                <strong>转换后，即可播放</strong>
+                <span id="output-caption">等待队列完成…</span>
+              </div>
+              <div class="ncm-wave">
+                <i style="--h:30%"></i><i style="--h:56%"></i><i style="--h:38%"></i><i style="--h:72%"></i>
+                <i style="--h:44%"></i><i style="--h:86%"></i><i style="--h:32%"></i><i style="--h:64%"></i>
+                <i style="--h:40%"></i><i style="--h:58%"></i><i style="--h:26%"></i><i style="--h:48%"></i>
+              </div>
+            </div>
+            <div class="ncm-side-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>
+              <span>内核 1.5.0 已静态内置。只有出现同名新文件才算成功，绝不静默删源。</span>
+            </div>
+            <div class="ncm-log">
+              <div class="ncm-log-head"><span>LOG / ncmdump-gui.log</span><span>LIVE</span></div>
+              <div class="ncm-log-lines" id="log-lines">
+                <div class="ncm-log-line dim"><b>21:26:02</b> app ready · 36061</div>
+                <div class="ncm-log-line ok"><b>21:26:02</b> ✓ 队列已载入 3 个文件</div>
+                <div class="ncm-log-line dim"><b>—</b> 等待开始转换…</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <div class="ncm-toast" id="ncm-toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <div class="ncm-notes">
+        <div class="ncm-note-card glass reveal">
+          <span class="chip">FAIL-SAFE</span>
+          <h3>不用退出码判断成功。</h3>
+          <p>上游遇到非法文件也会返回 0。这里比对目标目录，只有出现同名的新音频才算成功。</p>
+        </div>
+        <div class="ncm-note-card glass reveal">
+          <span class="chip">NATIVE BY CHOICE</span>
+          <h3>一个窗口，不加运行时。</h3>
+          <p>Objective-C + AppKit 写成单文件，universal2 构建。需要 Homebrew、Python 和 Electron 的步骤都被拿掉了。</p>
+        </div>
+        <div class="ncm-note-card glass reveal">
+          <span class="chip">RECOVERABLE</span>
+          <h3>失败以后还能重来。</h3>
+          <p>失败条目可单独重试，日志落在本地。默认不删除源文件，确认输出存在后才允许删。</p>
+        </div>
+      </div>
+
+      <footer class="lab-footer-row">
+        <span>ncmdump GUI · 交互概念演示 · 基于 delete-rm/ncmdump-gui 的真实能力</span>
+        <div class="lab-footer-links">
+          <a href="./locator.html">上一个：iOS 定位</a>
+          <a href="./wechat.html">回到微信机器人</a>
+          <a href="https://github.com/delete-rm/ncmdump-gui" target="_blank" rel="noreferrer">GitHub ↗</a>
+        </div>
+      </footer>
+    </main>
+
+    <script src="../assets/site.js"></script>
+    <script src="../assets/ncmdump.js"></script>
+  </body>
+</html>
