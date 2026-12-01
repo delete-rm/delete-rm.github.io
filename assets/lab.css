@@ -1,0 +1,272 @@
+.lab-body {
+  min-height: 100vh;
+}
+
+.lab-nav {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  padding-top: 14px;
+}
+
+.lab-nav::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -16px;
+  content: "";
+  background: linear-gradient(rgba(8, 10, 12, 0.88), rgba(8, 10, 12, 0.2) 76%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.lab-nav-inner {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 19px;
+}
+
+.lab-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.035);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.lab-back:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.lab-back svg {
+  width: 14px;
+  height: 14px;
+}
+
+.lab-nav-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.lab-nav-title em {
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+
+.lab-nav-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.lab-nav-actions .btn {
+  min-height: 36px;
+  padding-inline: 13px;
+  border-radius: 11px;
+  font-size: 11px;
+}
+
+.lab-nav-actions .btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.lab-shell {
+  padding: 16px 0 0;
+}
+
+.lab-header {
+  position: relative;
+  padding: 42px 0 32px;
+}
+
+.lab-header-row {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 42px;
+}
+
+.lab-header h1 {
+  margin-top: 18px;
+  font-size: clamp(46px, 7.2vw, 94px);
+  font-weight: 370;
+  letter-spacing: -0.082em;
+  line-height: 0.94;
+}
+
+.lab-header h1 span {
+  color: rgba(236, 246, 249, 0.38);
+}
+
+.lab-intro {
+  max-width: 410px;
+  margin-bottom: 10px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.lab-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 22px;
+}
+
+.lab-meta .chip {
+  color: var(--ink-soft);
+  text-transform: none;
+}
+
+.lab-lesson {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 15px;
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+
+.lab-lesson b {
+  color: var(--ink-soft);
+  font-weight: 450;
+}
+
+.lab-note {
+  display: flex;
+  max-width: 400px;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 13px;
+  color: var(--ink-faint);
+  background: rgba(255, 255, 255, 0.027);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.lab-note svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--ink-soft);
+}
+
+.lab-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 23px 0 33px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink-faint);
+  font-size: 10px;
+}
+
+.lab-footer-row a {
+  transition: color 0.2s;
+}
+
+.lab-footer-row a:hover {
+  color: var(--ink);
+}
+
+.lab-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 17px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@media (max-width: 900px) {
+  .lab-nav-title em {
+    display: none;
+  }
+
+  .lab-header-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .lab-intro {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lab-nav {
+    padding-top: 9px;
+  }
+
+  .lab-nav-inner {
+    min-height: 52px;
+    padding: 7px 8px 7px 9px;
+  }
+
+  .lab-nav-title {
+    display: none;
+  }
+
+  .lab-nav-actions .btn {
+    min-height: 34px;
+    padding-inline: 10px;
+  }
+
+  .lab-nav-actions .btn .optional {
+    display: none;
+  }
+
+  .lab-back {
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+
+  .lab-header {
+    padding: 30px 0 22px;
+  }
+
+  .lab-header h1 {
+    font-size: clamp(42px, 14vw, 66px);
+  }
+
+  .lab-header-row {
+    gap: 18px;
+  }
+
+  .lab-footer-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
