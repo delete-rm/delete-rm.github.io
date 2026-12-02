@@ -26,6 +26,22 @@ html[data-theme="light"] {
   --glass-ink-faint: rgba(22, 42, 51, 0.46);
   --glass-edge: rgba(255, 255, 255, 0.72);
   --lg-glass: rgba(255, 255, 255, 0.13);
+  --bg: #f1ece4;
+  --bg-raised: #f7f3ec;
+  --ink: #14232a;
+  --ink-soft: rgba(22, 42, 51, 0.7);
+  --ink-faint: rgba(22, 42, 51, 0.5);
+  --line: rgba(30, 64, 76, 0.14);
+  --line-soft: rgba(30, 64, 76, 0.08);
+  --glass: rgba(255, 255, 255, 0.13);
+  --glass-strong: rgba(255, 255, 255, 0.32);
+  --glass-pale: rgba(255, 255, 255, 0.22);
+  --ice: #2d6a7c;
+  --blue: #4b5fa8;
+  --mint: #267d5c;
+  --amber: #8a5a2d;
+  --rose: #a94867;
+  --danger: #b5493f;
 }
 
 html[data-theme="dark"] {
@@ -727,4 +743,251 @@ html[data-theme="dark"] .toast {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* Light theme reads as ink on pearl. Apply at component level because the
+   story panels and terminal contain their own dark-theme colour rules. */
+html[data-theme="light"] body {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .brand-name strong,
+html[data-theme="light"] .nav-links a,
+html[data-theme="light"] .nav-links a:hover,
+html[data-theme="light"] .nav-links a:focus-visible,
+html[data-theme="light"] .icon-link,
+html[data-theme="light"] .icon-button,
+html[data-theme="light"] .icon-link:hover,
+html[data-theme="light"] .icon-button:hover,
+html[data-theme="light"] .btn,
+html[data-theme="light"] .orbit-label,
+html[data-theme="light"] .identity-card,
+html[data-theme="light"] .identity-copy strong,
+html[data-theme="light"] .manifesto-main,
+html[data-theme="light"] .manifesto-side,
+html[data-theme="light"] .project-card,
+html[data-theme="light"] .project-title,
+html[data-theme="light"] .note-card,
+html[data-theme="light"] .note-card h3,
+html[data-theme="light"] .process-card,
+html[data-theme="light"] .process-card h3,
+html[data-theme="light"] .contact,
+html[data-theme="light"] .contact h2,
+html[data-theme="light"] .story-display,
+html[data-theme="light"] .story-chapter h3,
+html[data-theme="light"] .story-chapter.is-active h3 {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .brand-name small,
+html[data-theme="light"] .nav-clock,
+html[data-theme="light"] .hero-meta-item span,
+html[data-theme="light"] .section-index,
+html[data-theme="light"] .hero-intro,
+html[data-theme="light"] .hero-meta-item,
+html[data-theme="light"] .identity-copy span,
+html[data-theme="light"] .identity-time,
+html[data-theme="light"] .section-lead,
+html[data-theme="light"] .project-copy,
+html[data-theme="light"] .project-kicker,
+html[data-theme="light"] .note-card p,
+html[data-theme="light"] .note-card blockquote,
+html[data-theme="light"] .process-card p,
+html[data-theme="light"] .contact-note,
+html[data-theme="light"] .timeline-date,
+html[data-theme="light"] .timeline-tag,
+html[data-theme="light"] .timeline-body p,
+html[data-theme="light"] .now-row,
+html[data-theme="light"] .story-chapter,
+html[data-theme="light"] .story-chapter p,
+html[data-theme="light"] .story-mobile-copy,
+html[data-theme="light"] .story-progress-count,
+html[data-theme="light"] .story-scene-state,
+html[data-theme="light"] .story-annotation strong,
+html[data-theme="light"] .footer,
+html[data-theme="light"] .footer a,
+html[data-theme="light"] .scroll-cue {
+  color: var(--ink-soft);
+}
+
+html[data-theme="light"] .eyebrow,
+html[data-theme="light"] .chip,
+html[data-theme="light"] .hero-kicker .chip,
+html[data-theme="light"] .story-tags .chip,
+html[data-theme="light"] .process-tags .chip,
+html[data-theme="light"] .story-annotation span {
+  color: var(--ink-soft);
+}
+
+html[data-theme="light"] .section-title .thin,
+html[data-theme="light"] .contact h2 span,
+html[data-theme="light"] .story-display-line-b,
+html[data-theme="light"] .story[data-scene="1"] .story-display-line-b,
+html[data-theme="light"] .story[data-scene="2"] .story-display-line-b {
+  color: var(--ink-soft);
+  text-shadow: none;
+}
+
+html[data-theme="light"] .story-device-bar,
+html[data-theme="light"] .story-device-foot,
+html[data-theme="light"] .story-device-bar > span:nth-child(2),
+html[data-theme="light"] .story-live,
+html[data-theme="light"] .story-thread-head span:not(.chip),
+html[data-theme="light"] .story-ncmdump-head span:not(.chip) {
+  color: var(--ink-soft);
+}
+
+html[data-theme="light"] .story-camera-readout {
+  color: var(--ink-soft);
+  background: rgba(248, 244, 237, 0.9);
+}
+
+html[data-theme="light"] .story-device span,
+html[data-theme="light"] .story-device strong,
+html[data-theme="light"] .story-device p,
+html[data-theme="light"] .story-device small {
+  color: var(--ink-soft);
+}
+
+html[data-theme="light"] .story-device .story-bubble,
+html[data-theme="light"] .story-device .story-bubble strong {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .story-device .story-bubble-out,
+html[data-theme="light"] .story-device .mini-bubble.out {
+  color: #08211b;
+}
+
+html[data-theme="light"] .story-device .story-rail-avatar,
+html[data-theme="light"] .story-device .story-window-dots i {
+  color: #08211b;
+}
+
+html[data-theme="light"] .story-open {
+  border-color: rgba(30, 64, 76, 0.18);
+  color: var(--ink);
+  background: rgba(250, 247, 241, 0.86);
+}
+
+html[data-theme="light"] .story-open:hover {
+  border-color: rgba(45, 106, 124, 0.4);
+  color: #f7fbfc;
+  background: #2d6a7c;
+}
+
+html[data-theme="light"] .note-card blockquote,
+html[data-theme="light"] .note-card blockquote span,
+html[data-theme="light"] .identity-copy strong,
+html[data-theme="light"] .identity-copy span,
+html[data-theme="light"] .manifesto-main p,
+html[data-theme="light"] .manifesto-main p span {
+  color: var(--ink);
+}
+
+html[data-theme="light"] .story-annotation {
+  border-color: rgba(30, 64, 76, 0.16);
+  color: var(--ink);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.76), transparent 46%),
+    rgba(249, 246, 240, 0.9);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 16px 34px rgba(61, 91, 101, 0.16);
+}
+
+html[data-theme="light"] .story-bubble {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.64);
+}
+
+html[data-theme="light"] .story-bubble-out,
+html[data-theme="light"] .mini-bubble.out {
+  color: #08211b;
+  background: rgba(181, 231, 209, 0.94);
+}
+
+html[data-theme="light"] .story-bubble-ai,
+html[data-theme="light"] .mini-bubble.ai {
+  color: var(--ink);
+  border-color: rgba(38, 125, 92, 0.22);
+  background: rgba(222, 244, 234, 0.82);
+}
+
+html[data-theme="light"] .story-bubble-label {
+  color: #1c6c50;
+}
+
+html[data-theme="light"] .story-photo-tag,
+html[data-theme="light"] .story-vision-label,
+html[data-theme="light"] .story-map-pulse-label,
+html[data-theme="light"] .mini-map-label {
+  color: var(--ink);
+  background: rgba(248, 246, 240, 0.86);
+}
+
+html[data-theme="light"] .story-map-hud,
+html[data-theme="light"] .story-map-stats {
+  color: var(--ink);
+  border-color: rgba(30, 64, 76, 0.14);
+  background: rgba(248, 246, 240, 0.88);
+}
+
+html[data-theme="light"] .story-map-hud span:last-child,
+html[data-theme="light"] .story-map-stats span,
+html[data-theme="light"] .story-ncmdump-zone > span:last-child {
+  color: var(--ink-soft);
+}
+
+html[data-theme="light"] .story-ncmdump-zone,
+html[data-theme="light"] .story-drop-file {
+  color: var(--ink);
+  background: rgba(250, 244, 234, 0.9);
+}
+
+html[data-theme="light"] .story-drop-file {
+  border-color: rgba(122, 82, 42, 0.22);
+}
+
+html[data-theme="light"] .mini-bubble {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.66);
+}
+
+html[data-theme="light"] .terminal-bar,
+html[data-theme="light"] .terminal-bar span,
+html[data-theme="light"] .terminal-body,
+html[data-theme="light"] .term-line,
+html[data-theme="light"] .term-value,
+html[data-theme="light"] .term-comment {
+  color: var(--ink-soft);
+}
+
+html[data-theme="light"] .term-key,
+html[data-theme="light"] .term-prompt,
+html[data-theme="light"] .term-ok {
+  color: #1e6a50;
+}
+
+html[data-theme="light"] .cursor {
+  background: rgba(22, 42, 51, 0.7);
+}
+
+html[data-theme="light"] .story-screen,
+html[data-theme="light"] .story-pane-wechat,
+html[data-theme="light"] .story-pane-locator,
+html[data-theme="light"] .story-pane-ncmdump,
+html[data-theme="light"] .mini-map,
+html[data-theme="light"] .mini-ncm {
+  background-color: #f7f3ec;
+}
+
+html[data-theme="light"] .story-screen::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+  background: rgba(247, 243, 236, 0.22);
 }
