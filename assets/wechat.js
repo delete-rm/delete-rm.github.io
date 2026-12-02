@@ -6,7 +6,7 @@ const pipeline = document.getElementById("pipeline");
 const pipeCaption = document.getElementById("pipe-caption");
 const memoryCount = document.getElementById("memory-count");
 const headName = document.getElementById("head-name");
-const avatarPhoto = "../assets/avatar.jpg";
+const avatarPhoto = "../assets/avatar-small.jpg";
 const ocrPhoto = "../assets/wechat-ocr-photo.jpg";
 
 const headAvatar = document.getElementById("head-avatar");
@@ -302,4 +302,4 @@ input.addEventListener("keydown", (event) => {
   }
 });
 
-scrollThread();
+thread.scrollTop = 0;
