@@ -6,6 +6,9 @@ const pipeline = document.getElementById("pipeline");
 const pipeCaption = document.getElementById("pipe-caption");
 const memoryCount = document.getElementById("memory-count");
 const headName = document.getElementById("head-name");
+const avatarPhoto = "../assets/avatar.jpg";
+const ocrPhoto = "../assets/wechat-ocr-photo.jpg";
+
 const headAvatar = document.getElementById("head-avatar");
 
 const chatProfiles = {
@@ -106,7 +109,16 @@ function addMessage({ out = false, avatar, avatarColor, html, meta, attachment }
   const avatarNode = document.createElement("span");
   avatarNode.className = "wx-avatar";
   if (avatarColor) avatarNode.dataset.color = avatarColor;
-  avatarNode.textContent = avatar;
+  if (avatar === "D") {
+    const photo = document.createElement("img");
+    photo.src = avatarPhoto;
+    photo.alt = "Delete 的头像";
+    photo.width = 460;
+    photo.height = 460;
+    avatarNode.appendChild(photo);
+  } else {
+    avatarNode.textContent = avatar;
+  }
 
   const body = document.createElement("div");
   body.className = "wx-message-body";
@@ -235,7 +247,7 @@ function sendAttachment(kind) {
       out: true,
       avatar: "D",
       avatarColor: "mint",
-      attachment: `<div class="wx-image-preview"><span>IMG_2841.HEIC</span></div>
+      attachment: `<div class="wx-image-preview"><img src="${ocrPhoto}" alt="戴蓝色棒球帽的白色毛绒玩偶趴在摊开的书上" width="720" height="720"><span>IMG_2841.HEIC</span></div>
         <div class="wx-attachment-info">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4"/></svg>
           原图 · 4032 × 3024 · OCR 完成

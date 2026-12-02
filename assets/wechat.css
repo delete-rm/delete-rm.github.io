@@ -224,13 +224,25 @@
   width: 33px;
   height: 33px;
   flex: 0 0 auto;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 10px;
   color: rgba(239, 250, 252, 0.8);
   background: rgba(255, 255, 255, 0.065);
   font-family: var(--mono);
   font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
   place-items: center;
+  text-align: center;
+}
+
+.wx-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .wx-avatar[data-color="mint"] {
@@ -527,14 +539,13 @@
   position: relative;
   height: 106px;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 52%, rgba(255, 255, 255, 0.88) 0 9%, transparent 9.5%),
-    radial-gradient(circle at 35% 40%, rgba(255, 255, 255, 0.6) 0 3%, transparent 3.5%),
-    radial-gradient(circle at 64% 38%, rgba(255, 255, 255, 0.6) 0 3%, transparent 3.5%),
-    radial-gradient(ellipse at 50% 62%, rgba(44, 109, 156, 0.95) 0 18%, transparent 18.5%),
-    radial-gradient(ellipse at 50% 32%, rgba(36, 48, 58, 0.98) 0 30%, transparent 30.5%),
-    radial-gradient(ellipse at 50% 94%, rgba(73, 65, 57, 0.8) 0 25%, transparent 25.5%),
-    linear-gradient(135deg, #9a9c95, #dcded8 45%, #777872);
+  background: #8f938f;
+}
+
+.wx-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .wx-image-preview::after {
