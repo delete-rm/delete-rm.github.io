@@ -3,6 +3,7 @@ const themeStorageKey = "delete-rm-theme";
 const themeToggle = document.querySelector("[data-theme-toggle]");
 const themeColor = document.querySelector('meta[name="theme-color"]');
 const root = document.documentElement;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const syncThemeControls = () => {
   const dark = root.dataset.theme === "dark";
@@ -80,10 +81,58 @@ const glassSurfaces = document.querySelectorAll(".glass");
 glassSurfaces.forEach((surface) => {
   surface.addEventListener("pointermove", (event) => {
     const rect = surface.getBoundingClientRect();
-    surface.style.setProperty("--mx", `${((event.clientX - rect.left) / rect.width) * 100}%`);
-    surface.style.setProperty("--my", `${((event.clientY - rect.top) / rect.height) * 100}%`);
+    const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+    surface.style.setProperty("--mx", `${x * 100}%`);
+    surface.style.setProperty("--my", `${y * 100}%`);
+    surface.style.setProperty("--lg-local-x", `${x * 100}%`);
+    surface.style.setProperty("--lg-local-y", `${y * 100}%`);
+    surface.style.setProperty("--lg-pointer-near", "1");
+    surface.style.setProperty("--lg-parallax-x", ((x - 0.5) * 1.4).toFixed(2));
+    surface.style.setProperty("--lg-parallax-y", ((y - 0.5) * 1.1).toFixed(2));
+    if (!reducedMotion.matches) {
+      surface.style.setProperty("--lg-tilt-x", `${((x - 0.5) * 2.6).toFixed(2)}deg`);
+      surface.style.setProperty("--lg-tilt-y", `${((y - 0.5) * 2.2).toFixed(2)}deg`);
+    }
+    surface.classList.add("is-tracking");
+  });
+
+  surface.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    surface.classList.add("is-pressed");
+  });
+
+  surface.addEventListener("pointerleave", () => {
+    surface.style.setProperty("--lg-local-x", "50%");
+    surface.style.setProperty("--lg-local-y", "16%");
+    surface.style.setProperty("--lg-pointer-near", "0");
+    surface.style.setProperty("--lg-parallax-x", "0");
+    surface.style.setProperty("--lg-parallax-y", "0");
+    surface.style.setProperty("--lg-tilt-x", "0deg");
+    surface.style.setProperty("--lg-tilt-y", "0deg");
+    surface.classList.remove("is-tracking", "is-pressed");
+  });
+
+  surface.addEventListener("pointerup", () => {
+    surface.classList.remove("is-pressed");
+  });
+
+  surface.addEventListener("pointercancel", () => {
+    surface.classList.remove("is-pressed");
   });
 });
+
+let ambientFrame = 0;
+window.addEventListener("pointermove", (event) => {
+  if (ambientFrame || reducedMotion.matches) return;
+  ambientFrame = requestAnimationFrame(() => {
+    ambientFrame = 0;
+    const x = event.clientX / Math.max(1, window.innerWidth);
+    const y = event.clientY / Math.max(1, window.innerHeight);
+    root.style.setProperty("--lg-cursor-x-px", `${((x - 0.5) * 44).toFixed(2)}px`);
+    root.style.setProperty("--lg-cursor-y-px", `${((y - 0.5) * 32).toFixed(2)}px`);
+  });
+}, { passive: true });
 
 const revealItems = document.querySelectorAll(".reveal");
 if (revealItems.length && "IntersectionObserver" in window) {
