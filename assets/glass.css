@@ -48,11 +48,12 @@ body::after {
 .scene {
   position: fixed;
   z-index: -4;
-  inset: -2%;
+  top: -2vh;
+  left: -2%;
+  width: 104%;
+  height: calc(100vh + 4vh);
   pointer-events: none;
   background: url("./scene.svg") center / cover no-repeat;
-  will-change: transform;
-  transform: translate3d(0, calc(var(--page-scroll, 0) * -0.012px), 0);
   contain: paint;
 }
 

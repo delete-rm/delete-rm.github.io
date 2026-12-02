@@ -95,12 +95,13 @@ if (clockNodes.length) {
 const sceneElement = document.querySelector(".scene");
 const liquidFieldElement = document.querySelector(".liquid-field");
 const ambientElement = document.querySelector(".ambient");
+const sceneAssetBase = new URL("./", document.currentScript?.src || document.baseURI);
 const sceneProbe = new Image();
 sceneProbe.decoding = "async";
-sceneProbe.src = new URL("assets/scene.svg", document.baseURI).href;
+sceneProbe.src = new URL("scene.svg", sceneAssetBase).href;
 const darkSceneProbe = new Image();
 darkSceneProbe.decoding = "async";
-darkSceneProbe.src = new URL("assets/scene-dark.svg", document.baseURI).href;
+darkSceneProbe.src = new URL("scene-dark.svg", sceneAssetBase).href;
 
 const environmentCanvas = document.createElement("canvas");
 const environmentContext = environmentCanvas.getContext("2d", { willReadFrequently: true });
@@ -110,6 +111,9 @@ let environmentHeight = 0;
 let environmentScaleX = 1;
 let environmentScaleY = 1;
 let environmentReady = false;
+let environmentPixelsWidth = 0;
+let environmentPixelsHeight = 0;
+let environmentProbeDirty = true;
 const sampleCache = new Map();
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -132,11 +136,13 @@ const drawLightEnvironment = () => {
   const sceneSource = root.dataset.theme === "dark" ? darkSceneProbe : sceneProbe;
   if (!sceneSource.complete || !sceneSource.naturalWidth) return;
 
-  const rect = sceneElement ? sceneElement.getBoundingClientRect() : {
-    left: -window.innerWidth * 0.12,
-    top: -window.innerHeight * 0.12,
-    width: window.innerWidth * 1.24,
-    height: window.innerHeight * 1.24
+  const rect = {
+    left: 0,
+    top: 0,
+    width: window.innerWidth,
+    height: window.innerHeight,
+    right: window.innerWidth,
+    bottom: window.innerHeight
   };
   const imageRatio = sceneSource.naturalWidth / sceneSource.naturalHeight;
   const boxRatio = rect.width / rect.height;
@@ -192,7 +198,7 @@ const drawDarkEnvironment = () => {
   const context = environmentContext;
   const width = environmentCanvas.width;
   const height = environmentCanvas.height;
-  const rect = ambientElement ? ambientElement.getBoundingClientRect() : {
+  const rect = {
     left: 0,
     top: 0,
     width: window.innerWidth,
@@ -223,11 +229,13 @@ const drawDarkEnvironment = () => {
   );
   const source = darkSceneProbe.complete && darkSceneProbe.naturalWidth ? darkSceneProbe : null;
   if (source) {
-    const rect = ambientElement ? ambientElement.getBoundingClientRect() : {
+    const rect = {
       left: 0,
       top: 0,
       width: window.innerWidth,
-      height: window.innerHeight
+      height: window.innerHeight,
+      right: window.innerWidth,
+      bottom: window.innerHeight
     };
     const imageRatio = source.naturalWidth / source.naturalHeight;
     const boxRatio = rect.width / rect.height;
@@ -260,7 +268,12 @@ const drawDarkEnvironment = () => {
 const refreshEnvironmentProbe = () => {
   const targetWidth = clamp(Math.round(window.innerWidth * 0.27), 240, 420);
   const targetHeight = Math.max(160, Math.round(targetWidth * window.innerHeight / Math.max(1, window.innerWidth)));
-  if (environmentCanvas.width !== targetWidth || environmentCanvas.height !== targetHeight) {
+  const sizeChanged =
+    environmentCanvas.width !== targetWidth ||
+    environmentCanvas.height !== targetHeight;
+  if (!environmentProbeDirty && !sizeChanged) return;
+  environmentProbeDirty = false;
+  if (sizeChanged) {
     environmentCanvas.width = targetWidth;
     environmentCanvas.height = targetHeight;
   }
@@ -276,7 +289,15 @@ const refreshEnvironmentProbe = () => {
   } else {
     drawLightEnvironment();
   }
-  environmentPixels = environmentContext.getImageData(0, 0, targetWidth, targetHeight).data;
+  if (
+    !environmentPixels ||
+    environmentPixelsWidth !== targetWidth ||
+    environmentPixelsHeight !== targetHeight
+  ) {
+    environmentPixels = environmentContext.getImageData(0, 0, targetWidth, targetHeight).data;
+    environmentPixelsWidth = targetWidth;
+    environmentPixelsHeight = targetHeight;
+  }
   environmentReady = true;
 };
 
@@ -477,20 +498,33 @@ const scheduleEnvironment = (immediate = false) => {
   });
 };
 
-sceneProbe.addEventListener("load", scheduleEnvironment);
-sceneProbe.addEventListener("error", scheduleEnvironment);
-darkSceneProbe.addEventListener("load", scheduleEnvironment);
-darkSceneProbe.addEventListener("error", scheduleEnvironment);
+sceneProbe.addEventListener("load", () => {
+  environmentProbeDirty = true;
+  scheduleEnvironment();
+});
+sceneProbe.addEventListener("error", () => {
+  environmentProbeDirty = true;
+  scheduleEnvironment();
+});
+darkSceneProbe.addEventListener("load", () => {
+  environmentProbeDirty = true;
+  scheduleEnvironment();
+});
+darkSceneProbe.addEventListener("error", () => {
+  environmentProbeDirty = true;
+  scheduleEnvironment();
+});
 scheduleEnvironment(true);
 window.addEventListener("resize", () => {
   invalidateSurfaceRects();
+  environmentProbeDirty = true;
   scheduleEnvironment();
 });
 window.addEventListener("scroll", () => {
   invalidateSurfaceRects();
   const now = performance.now();
   lastScrollActivity = now;
-  if (now - lastEnvironmentScroll < 90) return;
+  if (now - lastEnvironmentScroll < 180) return;
   lastEnvironmentScroll = now;
   scheduleEnvironment();
 }, { passive: true });
@@ -499,7 +533,10 @@ const idleEnvironmentTimer = window.setInterval(() => {
   environmentDirty = false;
 }, 1200);
 window.addEventListener("pagehide", () => window.clearInterval(idleEnvironmentTimer), { once: true });
-window.addEventListener("delete-rm:theme", scheduleEnvironment);
+window.addEventListener("delete-rm:theme", () => {
+  environmentProbeDirty = true;
+  scheduleEnvironment(true);
+});
 
 const glassSurfaces = document.querySelectorAll(".glass");
 glassSurfaces.forEach((surface) => {
