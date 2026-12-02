@@ -363,7 +363,7 @@ h4 {
   position: sticky;
   z-index: 30;
   top: 0;
-  padding-top: 18px;
+  padding-top: 24px;
 }
 
 .nav-wrap::before {
@@ -553,9 +553,10 @@ h4 {
 
 .section-index {
   color: var(--ink-faint);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 520;
+  letter-spacing: 0.015em;
 }
 
 .section-head {
@@ -597,11 +598,12 @@ h4 {
   border-radius: 999px;
   color: var(--ink-soft);
   background: rgba(255, 255, 255, 0.045);
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 520;
+  letter-spacing: 0.01em;
   line-height: 1;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
 }
 

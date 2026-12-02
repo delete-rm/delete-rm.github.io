@@ -3,6 +3,8 @@
  *
  * Refraction samples the page environment around every edge. The rim therefore
  * takes on the local warm/cool light instead of a fixed orange-to-blue trim.
+ * Keep the dispersion on that single rim: an extra filtered layer per surface
+ * doubles compositing cost in Safari without adding visible detail.
  */
 :root {
   --lg-pointer-x: 50%;
@@ -147,6 +149,17 @@ html[data-theme="dark"] {
   overflow: clip;
 }
 
+@supports not (overflow: clip) {
+  .glass,
+  .project-card,
+  .note-card,
+  .note-quote,
+  .terminal,
+  .contact {
+    overflow: hidden;
+  }
+}
+
 .project-card::before,
 .project-card::after,
 .project-card .project-preview,
@@ -188,19 +201,20 @@ html[data-theme="dark"] .glass {
   background:
     linear-gradient(132deg, transparent 20%, rgb(var(--lg-env-wash) / 0.14) 46%, transparent 54%),
     radial-gradient(ellipse 27% 16% at var(--lg-local-x, 50%) var(--lg-local-y, 16%), rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.22) 36%, transparent 72%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.08) 4px, transparent 11px),
     radial-gradient(ellipse 88% 28% at 50% -18%, rgba(255, 255, 255, 0.62), transparent 78%),
     radial-gradient(ellipse 72% 22% at 50% 112%, rgba(255, 255, 255, 0.2), transparent 76%),
     linear-gradient(116deg, rgba(255, 255, 255, 0.46) 0%, transparent 19%, transparent 68%, rgba(255, 255, 255, 0.2) 88%, transparent 100%) !important;
-  opacity: calc(0.66 + var(--lg-pointer-near, 0) * 0.3) !important;
+  opacity: calc(0.72 + var(--lg-pointer-near, 0) * 0.26) !important;
   mix-blend-mode: screen;
 }
 
 .glass::before {
   box-shadow:
-    inset 3px 0 4px -2px rgb(var(--lg-split-blue-3, 255 255 255) / var(--lg-dispersion-amount, 0.24)),
-    inset -3px 0 4px -2px rgb(var(--lg-split-red-7, 255 255 255) / var(--lg-dispersion-amount, 0.24)),
-    inset 0 2px 3px -2px rgb(var(--lg-split-blue-1, 255 255 255) / var(--lg-dispersion-amount, 0.24)),
-    inset 0 -2px 3px -2px rgb(var(--lg-split-red-5, 255 255 255) / var(--lg-dispersion-amount, 0.24));
+    inset 3px 0 4px -2px rgb(var(--lg-split-blue-3, 255 255 255) / 0.24),
+    inset -3px 0 4px -2px rgb(var(--lg-split-red-7, 255 255 255) / 0.24),
+    inset 0 2px 3px -2px rgb(var(--lg-split-blue-1, 255 255 255) / 0.24),
+    inset 0 -2px 3px -2px rgb(var(--lg-split-red-5, 255 255 255) / 0.24);
 }
 
 /* The rounded rim is painted with the sampled environment colours. It sits in
@@ -210,80 +224,58 @@ html[data-theme="dark"] .glass {
   z-index: 3;
   inset: 0;
   box-sizing: border-box;
-  padding: 1px;
+  padding: 2.5px;
   border-radius: inherit;
   pointer-events: none;
   overflow: clip;
-  background: conic-gradient(from 22.5deg at 50% 50%,
-    var(--lg-env-edge-0),
-    var(--lg-env-edge-1),
-    var(--lg-env-edge-2),
-    var(--lg-env-edge-3),
-    var(--lg-env-edge-4),
-    var(--lg-env-edge-5),
-    var(--lg-env-edge-6),
-    var(--lg-env-edge-7),
-    var(--lg-env-edge-0));
+  background:
+    conic-gradient(from 22.5deg at 50% 50%,
+      transparent 0deg,
+      rgb(var(--lg-split-blue-1) / 0.5) 34deg,
+      var(--lg-env-edge-2) 74deg,
+      rgb(var(--lg-split-red-3) / 0.48) 116deg,
+      var(--lg-env-edge-4) 164deg,
+      rgb(var(--lg-split-blue-5) / 0.48) 208deg,
+      var(--lg-env-edge-6) 256deg,
+      rgb(var(--lg-split-red-7) / 0.5) 314deg,
+      transparent 360deg),
+    conic-gradient(from 22.5deg at 50% 50%,
+      var(--lg-env-edge-0),
+      var(--lg-env-edge-1),
+      var(--lg-env-edge-2),
+      var(--lg-env-edge-3),
+      var(--lg-env-edge-4),
+      var(--lg-env-edge-5),
+      var(--lg-env-edge-6),
+      var(--lg-env-edge-7),
+      var(--lg-env-edge-0));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  filter: saturate(1.9) brightness(1.08);
-  -webkit-filter: saturate(1.9) brightness(1.08);
-  opacity: 0.66;
+  filter: saturate(1.85) brightness(1.07);
+  -webkit-filter: saturate(1.85) brightness(1.07);
+  opacity: 0.72;
   transform: none !important;
+  transition: opacity 0.35s ease;
 }
 
 html[data-theme="dark"] .lg-refraction {
-  filter: saturate(1.7) brightness(1.06);
-  -webkit-filter: saturate(1.7) brightness(1.06);
-  opacity: 0.62;
+  filter: saturate(1.68) brightness(1.05);
+  -webkit-filter: saturate(1.68) brightness(1.05);
+  opacity: 0.68;
 }
 
 .glass > .lg-refraction {
   position: absolute;
-}
-
-/* A second, wider dispersion ring is masked to the rim's inner bevel. The
-   red and blue channels are sampled from opposite sides of the same local
-   environment, so the split moves with the page instead of staying orange/blue. */
-.lg-dispersion {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  box-sizing: border-box;
-  padding: 4px;
   border-radius: inherit;
-  pointer-events: none;
-  overflow: clip;
-  background:
-    conic-gradient(from 20deg at 50% 50%,
-      var(--lg-split-red-0) 0deg,
-      var(--lg-split-blue-1) 45deg,
-      var(--lg-split-red-2) 90deg,
-      var(--lg-split-blue-3) 135deg,
-      var(--lg-split-red-4) 180deg,
-      var(--lg-split-blue-5) 225deg,
-      var(--lg-split-red-6) 270deg,
-      var(--lg-split-blue-7) 315deg,
-      var(--lg-split-red-0) 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  filter: blur(1.6px) saturate(2.45);
-  -webkit-filter: blur(1.6px) saturate(2.45);
-  opacity: 0.5;
-  transform: none !important;
 }
 
-html[data-theme="dark"] .lg-dispersion {
-  opacity: 0.44;
-}
-
-.glass > *:not(.lg-refraction):not(.lg-dispersion) {
+/* The inner sheen keeps the red/blue channels split apart, so the rim picks
+   up opposing sides of the same local environment instead of a fixed tint. */
+.glass > *:not(.lg-refraction) {
   position: relative;
   z-index: 1;
 }
@@ -291,6 +283,7 @@ html[data-theme="dark"] .lg-dispersion {
 html[data-theme="dark"] .glass::before {
   background:
     radial-gradient(ellipse 32% 20% at var(--lg-local-x, 50%) var(--lg-local-y, 16%), rgba(246, 255, 255, 0.72), rgba(218, 250, 255, 0.15) 30%, transparent 72%),
+    linear-gradient(180deg, rgba(246, 255, 255, 0.34) 0%, rgba(246, 255, 255, 0.04) 4px, transparent 12px),
     radial-gradient(ellipse 94% 40% at 50% -24%, rgba(222, 252, 255, 0.26), transparent 76%),
     linear-gradient(116deg, rgba(255, 255, 255, 0.2) 0%, transparent 23%, transparent 66%, rgba(255, 255, 255, 0.1) 85%, transparent 100%) !important;
 }
@@ -395,8 +388,8 @@ html[data-theme="dark"] .process-card {
     inset 0 -18px 32px -22px rgba(34, 76, 92, 0.25),
     0 4px 10px rgba(45, 84, 98, 0.06),
     0 26px 64px -18px rgba(44, 94, 109, 0.26) !important;
-  -webkit-backdrop-filter: blur(13px) saturate(215%) contrast(1.035) brightness(1.045) !important;
-  backdrop-filter: blur(13px) saturate(215%) contrast(1.035) brightness(1.045) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(215%) contrast(1.035) brightness(1.045) !important;
+  backdrop-filter: blur(10px) saturate(215%) contrast(1.035) brightness(1.045) !important;
 }
 
 html[data-theme="dark"] .nav {
@@ -426,8 +419,8 @@ html[data-theme="dark"] .nav {
     inset 0 -1.5px 1px rgba(255, 255, 255, 0.22),
     0 3px 7px rgba(44, 83, 96, 0.06),
     0 12px 28px -12px rgba(60, 119, 138, 0.25) !important;
-  -webkit-backdrop-filter: blur(13px) saturate(190%) brightness(1.06) !important;
-  backdrop-filter: blur(13px) saturate(190%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(190%) brightness(1.06) !important;
+  backdrop-filter: blur(9px) saturate(190%) brightness(1.06) !important;
 }
 
 html[data-theme="dark"] .btn,
@@ -602,8 +595,8 @@ html[data-theme="dark"] .contact {
     inset 0 -16px 28px -22px rgba(37, 92, 109, 0.3),
     0 8px 18px rgba(46, 98, 113, 0.08),
     0 28px 70px -18px rgba(56, 133, 154, 0.27) !important;
-  -webkit-backdrop-filter: blur(11px) saturate(222%) contrast(1.04) brightness(1.04) !important;
-  backdrop-filter: blur(11px) saturate(222%) contrast(1.04) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(7px) saturate(222%) contrast(1.04) brightness(1.04) !important;
+  backdrop-filter: blur(7px) saturate(222%) contrast(1.04) brightness(1.04) !important;
 }
 
 html[data-theme="dark"] .identity-card {
@@ -618,8 +611,8 @@ html[data-theme="dark"] .identity-card {
     inset 0 -16px 28px -22px rgba(0, 0, 0, 0.78),
     0 8px 20px rgba(0, 0, 0, 0.3),
     0 32px 84px -20px rgba(0, 0, 0, 0.68) !important;
-  -webkit-backdrop-filter: blur(17px) saturate(180%) contrast(1.04) brightness(1.04) !important;
-  backdrop-filter: blur(17px) saturate(180%) contrast(1.04) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(180%) contrast(1.04) brightness(1.04) !important;
+  backdrop-filter: blur(9px) saturate(180%) contrast(1.04) brightness(1.04) !important;
 }
 
 .nav.is-pressed {
@@ -772,6 +765,14 @@ html[data-theme="dark"] .hero-stage::after {
 
 .glass.is-tracking::before {
   opacity: 0.84 !important;
+}
+
+.glass.is-tracking > .lg-refraction {
+  opacity: 0.92;
+}
+
+html[data-theme="dark"] .glass.is-tracking > .lg-refraction {
+  opacity: 0.86;
 }
 
 .glass.is-pressed {

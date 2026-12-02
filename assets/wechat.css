@@ -221,6 +221,8 @@
 .wx-avatar {
   position: relative;
   display: grid;
+  align-items: center;
+  justify-items: center;
   width: 33px;
   height: 33px;
   flex: 0 0 auto;
@@ -234,8 +236,8 @@
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0;
-  line-height: 1;
-  place-items: center;
+  line-height: 1.1;
+  place-content: center;
   text-align: center;
 }
 

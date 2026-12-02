@@ -54,15 +54,16 @@ if (navToggle && navLinks) {
 if (navWrap) {
   let navFrame = 0;
   let lastScrolled = null;
-  let lastParallax = -1;
+  let lastPageScroll = -1;
   const syncNav = () => {
     navFrame = 0;
     const scrollY = Math.round(window.scrollY);
-    if (Math.abs(scrollY - lastParallax) >= 8) {
-      lastParallax = scrollY;
-      root.style.setProperty("--page-scroll", String(Math.round(scrollY / 8) * 8));
+    const pageScroll = Math.round(scrollY / 16) * 16;
+    if (pageScroll !== lastPageScroll) {
+      lastPageScroll = pageScroll;
+      root.style.setProperty("--page-scroll", String(pageScroll));
     }
-    const scrolled = window.scrollY > 24;
+    const scrolled = scrollY > 24;
     if (scrolled === lastScrolled) return;
     lastScrolled = scrolled;
     navWrap.dataset.scrolled = String(scrolled);
@@ -109,6 +110,7 @@ let environmentHeight = 0;
 let environmentScaleX = 1;
 let environmentScaleY = 1;
 let environmentReady = false;
+const sampleCache = new Map();
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -262,6 +264,7 @@ const refreshEnvironmentProbe = () => {
     environmentCanvas.width = targetWidth;
     environmentCanvas.height = targetHeight;
   }
+  sampleCache.clear();
   environmentWidth = targetWidth;
   environmentHeight = targetHeight;
   environmentScaleX = targetWidth / Math.max(1, window.innerWidth);
@@ -279,9 +282,12 @@ const refreshEnvironmentProbe = () => {
 
 const readEnvironment = (x, y) => {
   if (!environmentReady) return root.dataset.theme === "dark" ? [24, 37, 45] : [235, 239, 236];
-  const radius = 2;
   const centerX = Math.round(clamp(x, 0, 1) * (environmentWidth - 1));
   const centerY = Math.round(clamp(y, 0, 1) * (environmentHeight - 1));
+  const key = `${centerX},${centerY}`;
+  const cached = sampleCache.get(key);
+  if (cached) return cached;
+  const radius = 2;
   let red = 0;
   let green = 0;
   let blue = 0;
@@ -297,7 +303,9 @@ const readEnvironment = (x, y) => {
       count += 1;
     }
   }
-  return [red / count, green / count, blue / count];
+  const sample = [red / count, green / count, blue / count];
+  sampleCache.set(key, sample);
+  return sample;
 };
 
 const rgbToHsl = (rgb) => {
@@ -364,9 +372,22 @@ const splitEnvironment = (rgb, direction, theme) => {
 };
 
 const environmentSurfaces = [...document.querySelectorAll(".glass")];
+const surfaceRects = new WeakMap();
+let surfaceRectsDirty = true;
+
+const invalidateSurfaceRects = () => {
+  surfaceRectsDirty = true;
+};
+
+const getSurfaceRect = (surface) => {
+  if (surfaceRectsDirty || !surfaceRects.has(surface)) {
+    surfaceRects.set(surface, surface.getBoundingClientRect());
+  }
+  return surfaceRects.get(surface);
+};
 
 const setSurfaceEnvironment = (surface) => {
-  const rect = surface.getBoundingClientRect();
+  const rect = getSurfaceRect(surface);
   const theme = root.dataset.theme === "dark" ? "dark" : "light";
   const width = Math.max(1, window.innerWidth);
   const height = Math.max(1, window.innerHeight);
@@ -387,38 +408,45 @@ const setSurfaceEnvironment = (surface) => {
     [left, top]
   ];
 
+  const insetX = Math.min(0.03, 24 / width);
+  const insetY = Math.min(0.04, 18 / height);
+
   points.forEach(([x, y], index) => {
+    const inwardX = centerX + (x - centerX) * (1 - insetX * 8);
+    const inwardY = centerY + (y - centerY) * (1 - insetY * 8);
     const base = refineEnvironment(readEnvironment(x, y), theme);
+    const inner = refineEnvironment(readEnvironment(inwardX, inwardY), theme);
     const neighbour = points[(index + 1) % points.length];
     const previous = points[(index + points.length - 1) % points.length];
     const redSplit = splitEnvironment(
-      refineEnvironment(readEnvironment((x + neighbour[0]) / 2, (y + neighbour[1]) / 2), theme),
+      refineEnvironment(readEnvironment((inner[0] * 2 + neighbour[0]) / 3, (inner[1] * 2 + neighbour[1]) / 3), theme),
       1,
       theme
     );
     const blueSplit = splitEnvironment(
-      refineEnvironment(readEnvironment((x + previous[0]) / 2, (y + previous[1]) / 2), theme),
+      refineEnvironment(readEnvironment((inner[0] * 2 + previous[0]) / 3, (inner[1] * 2 + previous[1]) / 3), theme),
       -1,
       theme
     );
-    surface.style.setProperty(`--lg-env-local-${index}`, base.join(" "));
+    const mixed = base.map((channel, channelIndex) => Math.round(channel * 0.68 + inner[channelIndex] * 0.32));
+    surface.style.setProperty(`--lg-env-local-${index}`, mixed.join(" "));
     surface.style.setProperty(`--lg-split-red-${index}`, redSplit.join(" "));
     surface.style.setProperty(`--lg-split-blue-${index}`, blueSplit.join(" "));
   });
 
   const center = refineEnvironment(readEnvironment(centerX, centerY), theme);
   surface.style.setProperty("--lg-env-wash", center.join(" "));
-  surface.style.setProperty("--lg-dispersion-amount", theme === "dark" ? "0.32" : "0.24");
 };
 
 let environmentFrame = 0;
 let environmentTicking = false;
 let environmentDirty = true;
 let lastEnvironmentScroll = -Infinity;
+let lastScrollActivity = -Infinity;
 const viewportMargin = 160;
 
 const isNearViewport = (surface) => {
-  const rect = surface.getBoundingClientRect();
+  const rect = getSurfaceRect(surface);
   return rect.bottom >= -viewportMargin && rect.top <= window.innerHeight + viewportMargin;
 };
 
@@ -427,7 +455,10 @@ const syncSurfaceEnvironment = () => {
   environmentTicking = false;
   if (!environmentDirty) return;
   environmentDirty = false;
+  surfaceRectsDirty = true;
   refreshEnvironmentProbe();
+  environmentSurfaces.forEach((surface) => getSurfaceRect(surface));
+  surfaceRectsDirty = false;
   environmentSurfaces.forEach((surface) => {
     if (isNearViewport(surface)) setSurfaceEnvironment(surface);
   });
@@ -451,13 +482,23 @@ sceneProbe.addEventListener("error", scheduleEnvironment);
 darkSceneProbe.addEventListener("load", scheduleEnvironment);
 darkSceneProbe.addEventListener("error", scheduleEnvironment);
 scheduleEnvironment(true);
-window.addEventListener("resize", scheduleEnvironment);
+window.addEventListener("resize", () => {
+  invalidateSurfaceRects();
+  scheduleEnvironment();
+});
 window.addEventListener("scroll", () => {
+  invalidateSurfaceRects();
   const now = performance.now();
+  lastScrollActivity = now;
   if (now - lastEnvironmentScroll < 90) return;
   lastEnvironmentScroll = now;
   scheduleEnvironment();
 }, { passive: true });
+const idleEnvironmentTimer = window.setInterval(() => {
+  if (performance.now() - lastScrollActivity < 600) return;
+  environmentDirty = false;
+}, 1200);
+window.addEventListener("pagehide", () => window.clearInterval(idleEnvironmentTimer), { once: true });
 window.addEventListener("delete-rm:theme", scheduleEnvironment);
 
 const glassSurfaces = document.querySelectorAll(".glass");
@@ -468,28 +509,21 @@ glassSurfaces.forEach((surface) => {
     refraction.setAttribute("aria-hidden", "true");
     surface.prepend(refraction);
   }
-  if (!surface.querySelector(":scope > .lg-dispersion")) {
-    const dispersion = document.createElement("span");
-    dispersion.className = "lg-dispersion";
-    dispersion.setAttribute("aria-hidden", "true");
-    surface.prepend(dispersion);
-  }
-
   let pointerFrame = 0;
-  let pointerEvent = null;
+  let pointerX = 0;
+  let pointerY = 0;
   let hoverTimer = 0;
   surface.addEventListener("pointermove", (event) => {
     if (event.pointerType === "touch") return;
     window.clearTimeout(hoverTimer);
-    pointerEvent = event;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
     if (pointerFrame) return;
     pointerFrame = requestAnimationFrame(() => {
       pointerFrame = 0;
-      const current = pointerEvent;
-      if (!current) return;
-      const rect = surface.getBoundingClientRect();
-      const x = Math.min(1, Math.max(0, (current.clientX - rect.left) / rect.width));
-      const y = Math.min(1, Math.max(0, (current.clientY - rect.top) / rect.height));
+      const rect = getSurfaceRect(surface);
+      const x = Math.min(1, Math.max(0, (pointerX - rect.left) / rect.width));
+      const y = Math.min(1, Math.max(0, (pointerY - rect.top) / rect.height));
       surface.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
       surface.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
       surface.style.setProperty("--lg-local-x", `${(x * 100).toFixed(1)}%`);
@@ -561,12 +595,31 @@ if (revealItems.length && "IntersectionObserver" in window) {
         }
       });
     },
-    { threshold: 0.12, rootMargin: "0px 0px -40px" }
+    { threshold: 0, rootMargin: "0px 0px -8% 0px" }
   );
   revealItems.forEach((item) => observer.observe(item));
+  requestAnimationFrame(() => {
+    revealItems.forEach((item) => {
+      const rect = item.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+        item.classList.add("is-visible");
+        observer.unobserve(item);
+      }
+    });
+  });
 } else {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 }
+
+const revealNow = () => {
+  revealItems.forEach((item) => {
+    if (item.getBoundingClientRect().top < window.innerHeight * 0.94) {
+      item.classList.add("is-visible");
+    }
+  });
+};
+window.addEventListener("hashchange", revealNow);
+window.addEventListener("load", revealNow);
 
 const story = document.querySelector("[data-story]");
 if (story) {
@@ -595,16 +648,20 @@ if (story) {
   const desktopStory = window.matchMedia("(min-width: 901px)");
   let stickyOffset = 0;
   let storyDistance = 1;
+  let storyTop = 0;
   const supportsScrollTimeline =
     typeof CSS !== "undefined" &&
     CSS.supports("animation-timeline: view()");
   const measureStory = () => {
     stickyOffset = parseFloat(getComputedStyle(sticky).top) || 0;
     storyDistance = Math.max(1, story.offsetHeight - window.innerHeight);
+    storyTop = story.getBoundingClientRect().top + window.scrollY;
   };
   let activeChapter = -1;
   let switchTimer;
   let lastProgress = -1;
+  let lastDrift = Infinity;
+  let lastStyleKey = "";
   let frame = 0;
 
   const setActiveChapter = (index, syncStage = true) => {
@@ -658,20 +715,26 @@ if (story) {
 
   const renderStory = () => {
     frame = 0;
-    const rect = story.getBoundingClientRect();
-    const progress = Math.min(1, Math.max(0, (stickyOffset - rect.top) / storyDistance));
+    const progress = Math.min(1, Math.max(0, (window.scrollY + stickyOffset - storyTop) / storyDistance));
     if (Math.abs(progress - lastProgress) < 0.0002) return;
     lastProgress = progress;
-    story.style.setProperty("--scroll", progress.toFixed(4));
-    sceneRoot.style.setProperty("--camera-drift", ((progress - 0.5) * 2).toFixed(4));
     if (!supportsScrollTimeline) {
       const enter = Math.min(1, progress / 0.16);
       const eased = 1 - Math.pow(1 - Math.min(1, progress / 0.28), 3);
-      story.style.setProperty("--p", eased.toFixed(4));
-      story.style.setProperty("--enter", enter.toFixed(4));
-      story.style.setProperty("--enter-offset", (1 - enter).toFixed(4));
+      const styleKey = `${eased.toFixed(3)}:${enter.toFixed(3)}`;
+      if (styleKey !== lastStyleKey) {
+        lastStyleKey = styleKey;
+        story.style.setProperty("--p", eased.toFixed(4));
+        story.style.setProperty("--enter", enter.toFixed(4));
+        story.style.setProperty("--enter-offset", (1 - enter).toFixed(4));
+      }
     }
-    progressBar.style.transform = `scaleX(${0.04 + progress * 0.96})`;
+    const drift = Math.round((progress - 0.5) * 200) / 100;
+    if (drift !== lastDrift) {
+      lastDrift = drift;
+      sceneRoot.style.setProperty("--camera-drift", String(drift));
+    }
+    progressBar.style.transform = `scaleX(${(0.04 + Math.round(progress * 200) / 200 * 0.96).toFixed(4)})`;
 
     const chapterProgress = Math.min(0.9999, Math.max(0, (progress - 0.18) / 0.76));
     setActiveChapter(Math.min(2, Math.floor(chapterProgress * 3)));
@@ -685,7 +748,6 @@ if (story) {
     if (!desktopStory.matches) {
       story.style.setProperty("--p", "1");
       story.style.setProperty("--enter", "1");
-      story.style.setProperty("--scroll", "1");
       sceneRoot.style.setProperty("--camera-drift", "0");
       progressBar.style.transform = "scaleX(1)";
       return;
@@ -693,7 +755,6 @@ if (story) {
     if (reducedMotion.matches) {
       story.style.setProperty("--p", "1");
       story.style.setProperty("--enter", "1");
-      story.style.setProperty("--scroll", "1");
       sceneRoot.style.setProperty("--camera-drift", "0");
       progressBar.style.transform = "scaleX(1)";
       setActiveChapter(0);
