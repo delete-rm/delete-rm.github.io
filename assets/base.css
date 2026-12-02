@@ -747,8 +747,14 @@ h4 {
 
   .nav {
     min-height: 58px;
-    padding: 8px 9px 8px 12px;
+    padding: 8px 12px 8px 12px;
     border-radius: 18px;
+  }
+
+  .nav-toggle {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
   }
 
   .brand-name small {

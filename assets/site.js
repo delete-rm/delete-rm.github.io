@@ -71,6 +71,156 @@ if (revealItems.length && "IntersectionObserver" in window) {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 }
 
+const story = document.querySelector("[data-story]");
+if (story) {
+  const sceneRoot = story.closest(".story") || story;
+  const sticky = story.querySelector(".story-sticky");
+  const chapters = [...story.querySelectorAll("[data-story-chapter]")];
+  const panes = [...story.querySelectorAll("[data-story-pane]")];
+  const progressBar = story.querySelector("[data-story-progress]");
+  const progressCount = story.querySelector("[data-story-count]");
+  const appNode = story.querySelector("[data-story-app]");
+  const footNode = story.querySelector("[data-story-foot]");
+  const linkNode = story.querySelector("[data-story-link]");
+  const linkLabelNode = story.querySelector("[data-story-link-label]");
+  const stageNode = story.querySelector("[data-story-stage]");
+  const sceneNode = story.querySelector("[data-story-scene]");
+  const kickerNode = story.querySelector("[data-story-kicker]");
+  const captionIndexNode = story.querySelector("[data-story-caption-index]");
+  const captionNode = story.querySelector("[data-story-caption]");
+  const mobileCopyNode = story.querySelector("[data-story-mobile-copy]");
+  const storyMeta = [
+    { app: "wechat-macos-bot", foot: "3 DEMOS · CLIENT-SIDE", href: "./lab/wechat.html", label: "打开微信机器人", kicker: "01 / SEE", scene: "SCENE 01 / SEE", caption: "VISION / LOCAL MEMORY", copy: "图片、表情、语音不是噪声。微信机器人在本机完成理解，把杂乱输入变成一条有上下文的回复。" },
+    { app: "ios-locator", foot: "LOCAL SESSION · DVT", href: "./lab/locator.html", label: "打开 iOS 定位", kicker: "02 / MOVE", scene: "SCENE 02 / MOVE", caption: "ROUTE / DVT SESSION", copy: "地图选点、一键传送、按真实配速回放路线。每次建立新会话，界面诚实地显示状态与边界。" },
+    { app: "ncmdump-gui", foot: "NCM → MP3 / FLAC", href: "./lab/ncmdump.html", label: "打开 ncmdump GUI", kicker: "03 / CONVERT", scene: "SCENE 03 / CONVERT", caption: "QUEUE / FAIL-SAFE", copy: "拖入、排队、转换、重试。只有目标音频真的出现，才允许删源；每一步都留在本地。" }
+  ];
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const desktopStory = window.matchMedia("(min-width: 901px)");
+  let activeChapter = -1;
+  let switchTimer;
+  let lastProgress = -1;
+  let frame = 0;
+
+  const setActiveChapter = (index, syncStage = true) => {
+    if (index === activeChapter && chapters[index]?.classList.contains("is-active")) return;
+    if (reducedMotion.matches) {
+      sceneRoot.classList.remove("is-switching");
+      stageNode.classList.remove("is-switching");
+    }
+    const changed = activeChapter !== -1;
+    activeChapter = index;
+    chapters.forEach((chapter, chapterIndex) => {
+      chapter.classList.toggle("is-active", chapterIndex === index);
+    });
+    panes.forEach((pane, paneIndex) => {
+      const active = paneIndex === index;
+      pane.classList.toggle("is-active", active);
+      if (!active) {
+        pane.getAnimations({ subtree: true }).forEach((animation) => {
+          animation.cancel();
+        });
+      }
+    });
+    const meta = storyMeta[index];
+    sceneRoot.dataset.scene = String(index);
+    appNode.textContent = meta.app;
+    footNode.textContent = meta.foot;
+    linkNode.href = meta.href;
+    linkLabelNode.textContent = meta.label;
+    sceneNode.textContent = meta.scene;
+    if (kickerNode) kickerNode.textContent = meta.kicker;
+    captionIndexNode.textContent = String(index + 1).padStart(2, "0");
+    captionNode.textContent = meta.caption;
+    if (mobileCopyNode) mobileCopyNode.textContent = meta.copy;
+    progressCount.textContent = String(index + 1).padStart(2, "0");
+    if (syncStage) {
+      stageNode.dataset.stage = String(index);
+    }
+    if (changed && !reducedMotion.matches) {
+      sceneRoot.classList.remove("is-switching");
+      stageNode.classList.remove("is-switching");
+      void stageNode.offsetWidth;
+      sceneRoot.classList.add("is-switching");
+      stageNode.classList.add("is-switching");
+      window.clearTimeout(switchTimer);
+      switchTimer = window.setTimeout(() => {
+        sceneRoot.classList.remove("is-switching");
+        stageNode.classList.remove("is-switching");
+      }, 1000);
+    }
+  };
+
+  const renderStory = () => {
+    frame = 0;
+    const rect = story.getBoundingClientRect();
+    const stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
+    const distance = Math.max(1, story.offsetHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, (stickyTop - rect.top) / distance));
+    if (Math.abs(progress - lastProgress) < 0.0002) return;
+    lastProgress = progress;
+    const enter = Math.min(1, progress / 0.16);
+    const eased = 1 - Math.pow(1 - Math.min(1, progress / 0.28), 3);
+    story.style.setProperty("--p", eased.toFixed(4));
+    story.style.setProperty("--enter", enter.toFixed(4));
+    story.style.setProperty("--enter-offset", (1 - enter).toFixed(4));
+    story.style.setProperty("--scroll", progress.toFixed(4));
+    sceneRoot.style.setProperty("--camera-drift", ((progress - 0.5) * 2).toFixed(4));
+    progressBar.style.transform = `scaleX(${0.04 + progress * 0.96})`;
+
+    const chapterProgress = Math.min(0.9999, Math.max(0, (progress - 0.18) / 0.76));
+    setActiveChapter(Math.min(2, Math.floor(chapterProgress * 3)));
+  };
+
+  const updateStory = () => {
+    if (!frame) frame = requestAnimationFrame(renderStory);
+  };
+
+  const syncStory = () => {
+    if (!desktopStory.matches) {
+      story.style.setProperty("--p", "1");
+      story.style.setProperty("--enter", "1");
+      story.style.setProperty("--scroll", "1");
+      sceneRoot.style.setProperty("--camera-drift", "0");
+      progressBar.style.transform = "scaleX(1)";
+      return;
+    }
+    if (reducedMotion.matches) {
+      story.style.setProperty("--p", "1");
+      story.style.setProperty("--enter", "1");
+      story.style.setProperty("--scroll", "1");
+      sceneRoot.style.setProperty("--camera-drift", "0");
+      progressBar.style.transform = "scaleX(1)";
+      setActiveChapter(0);
+      return;
+    }
+    updateStory();
+  };
+
+  setActiveChapter(0);
+  syncStory();
+  window.addEventListener("scroll", syncStory, { passive: true });
+  window.addEventListener("resize", syncStory);
+  [reducedMotion, desktopStory].forEach((query) => {
+    if (typeof query.addEventListener === "function") {
+      query.addEventListener("change", syncStory);
+    }
+  });
+
+  chapters.forEach((chapter, index) => {
+    const activate = () => {
+      if (desktopStory.matches) return;
+      setActiveChapter(index);
+    };
+    chapter.addEventListener("click", activate);
+    chapter.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        activate();
+      }
+    });
+  });
+}
+
 const toast = document.querySelector("[data-toast]");
 let toastTimer;
 window.showToast = (message) => {
