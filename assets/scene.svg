@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="sky" cx="72%" cy="8%" r="86%">
+      <stop offset="0" stop-color="#fbfaf6"/>
+      <stop offset=".38" stop-color="#eaf4f5"/>
+      <stop offset=".72" stop-color="#f5eee4"/>
+      <stop offset="1" stop-color="#e7e2d8"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="36%" cy="28%" r="76%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".96"/>
+      <stop offset=".34" stop-color="#dff3fa" stop-opacity=".9"/>
+      <stop offset=".62" stop-color="#9ed4e4" stop-opacity=".76"/>
+      <stop offset=".82" stop-color="#c8e6dc" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#f1d9c4" stop-opacity=".18"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd9c4" stop-opacity=".0"/>
+      <stop offset=".25" stop-color="#ffe8d1" stop-opacity=".72"/>
+      <stop offset=".48" stop-color="#c5f0e4" stop-opacity=".8"/>
+      <stop offset=".7" stop-color="#a9d4ef" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#f7cfe0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".4" stop-color="#fff8ef" stop-opacity=".9"/>
+      <stop offset=".62" stop-color="#e2f6f7" stop-opacity=".62"/>
+      <stop offset="1" stop-color="#f6d9e6" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="lens" cx="42%" cy="34%" r="66%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+      <stop offset=".5" stop-color="#eaf8fb" stop-opacity=".34"/>
+      <stop offset=".78" stop-color="#b4ddec" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".42" stop-color="#fff1df"/>
+      <stop offset=".7" stop-color="#d6f4f0"/>
+      <stop offset="1" stop-color="#b9d5f4"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+    <filter id="tiny" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <ellipse cx="1180" cy="110" rx="570" ry="520" fill="url(#orb)"/>
+  <ellipse cx="390" cy="720" rx="530" ry="270" fill="url(#ribbon)" filter="url(#soft)" opacity=".8"/>
+  <path d="M-90 660 C240 414 470 596 700 438 C920 288 1080 240 1330 330 C1470 382 1580 470 1700 620"
+        fill="none" stroke="url(#ribbon)" stroke-width="150" stroke-linecap="round" filter="url(#soft)" opacity=".82"/>
+  <path d="M286 1000 C420 710 660 760 798 538 C890 390 1080 300 1240 340 C1380 374 1478 414 1630 412"
+        fill="none" stroke="url(#ribbon2)" stroke-width="118" stroke-linecap="round" filter="url(#soft)" opacity=".78"/>
+  <path d="M-60 215 C250 120 425 268 620 188 C840 98 1050 82 1258 -24"
+        fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round" filter="url(#soft)" opacity=".55"/>
+
+  <g opacity=".9">
+    <ellipse cx="1050" cy="282" rx="206" ry="198" fill="url(#lens)"/>
+    <ellipse cx="1050" cy="282" rx="206" ry="198" fill="none" stroke="url(#edge)" stroke-width="3" opacity=".78" filter="url(#tiny)"/>
+    <ellipse cx="1050" cy="282" rx="184" ry="176" fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".7"/>
+    <path d="M900 198 C962 138 1064 122 1148 166" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity=".62" filter="url(#tiny)"/>
+  </g>
+
+  <g opacity=".58" transform="rotate(-14 290 285)">
+    <rect x="94" y="190" width="330" height="190" rx="95" fill="url(#lens)" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M132 224 C210 192 306 198 376 234" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity=".7" filter="url(#tiny)"/>
+  </g>
+
+  <g opacity=".5" transform="rotate(18 1330 760)">
+    <rect x="1130" y="620" width="420" height="240" rx="118" fill="url(#lens)" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M1170 670 C1260 634 1370 640 1480 690" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity=".58" filter="url(#tiny)"/>
+  </g>
+
+  <ellipse cx="560" cy="330" rx="70" ry="68" fill="url(#lens)" stroke="#ffffff" stroke-width="1.4" opacity=".65"/>
+  <ellipse cx="1440" cy="510" rx="38" ry="36" fill="url(#lens)" stroke="#ffffff" stroke-width="1.2" opacity=".6"/>
+  <ellipse cx="1240" cy="842" rx="20" ry="19" fill="#ffffff" opacity=".55"/>
+
+  <rect width="1600" height="1000" fill="#fffaf3" opacity=".16"/>
+</svg>

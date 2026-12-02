@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#080a0c">
+    <meta name="theme-color" content="#f2eee7">
     <meta name="description" content="delete-rm 的个人主页：在 macOS 上做原生、克制、完整的小工具。微信机器人、iOS 定位模拟器与 ncmdump GUI。">
     <meta property="og:title" content="delete-rm — 把复杂的事，做得安静。">
     <meta property="og:description" content="macOS 原生小工具与 AI 自动化。Execute deletion. No rollback.">
@@ -12,12 +12,21 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23eafcff'/%3E%3Cstop offset='.55' stop-color='%2399d6e7'/%3E%3Cstop offset='1' stop-color='%234b5d75'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%230c1115'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-size='32' fill='url(%23g)'%3ED%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="./assets/base.css">
     <link rel="stylesheet" href="./assets/home.css">
+    <link rel="stylesheet" href="./assets/glass.css">
   </head>
   <body>
-    <div class="ambient" aria-hidden="true">
-      <div class="aurora aurora-a"></div>
-      <div class="aurora aurora-b"></div>
-      <div class="aurora aurora-c"></div>
+    <div class="scene" data-glisse-backdrop aria-hidden="true"></div>
+    <div class="glass-world" aria-hidden="true">
+      <div class="glass-world-object glass-world-sphere"></div>
+      <div class="glass-world-object glass-world-lens"></div>
+      <div class="glass-world-object glass-world-ribbon"></div>
+      <div class="glass-world-object glass-world-pebble"></div>
+      <div class="glass-world-object glass-world-orbit"></div>
+    </div>
+    <div class="liquid-field" aria-hidden="true">
+      <span class="liquid-pebble liquid-pebble-a"></span>
+      <span class="liquid-pebble liquid-pebble-b"></span>
+      <span class="liquid-ribbon liquid-ribbon-a"></span>
     </div>
 
     <div class="nav-wrap" data-nav-wrap>

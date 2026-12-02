@@ -21,6 +21,7 @@ if (navToggle && navLinks) {
 if (navWrap) {
   const syncNav = () => {
     navWrap.dataset.scrolled = String(window.scrollY > 24);
+    document.documentElement.style.setProperty("--page-scroll", String(Math.round(window.scrollY)));
   };
   syncNav();
   window.addEventListener("scroll", syncNav, { passive: true });
