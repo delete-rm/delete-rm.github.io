@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="sky" cx="72%" cy="8%" r="94%">
+      <stop offset="0" stop-color="#1b3448"/>
+      <stop offset=".34" stop-color="#112532"/>
+      <stop offset=".7" stop-color="#09151d"/>
+      <stop offset="1" stop-color="#070b10"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="36%" cy="28%" r="76%">
+      <stop offset="0" stop-color="#8bd8ea" stop-opacity=".36"/>
+      <stop offset=".34" stop-color="#2e86a4" stop-opacity=".38"/>
+      <stop offset=".64" stop-color="#20576c" stop-opacity=".42"/>
+      <stop offset=".86" stop-color="#2f665a" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#1a2936" stop-opacity=".1"/>
+    </radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5f8fac" stop-opacity="0"/>
+      <stop offset=".24" stop-color="#7db4c5" stop-opacity=".28"/>
+      <stop offset=".46" stop-color="#4b8f8d" stop-opacity=".38"/>
+      <stop offset=".7" stop-color="#31607d" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#676084" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9ec9d4" stop-opacity="0"/>
+      <stop offset=".4" stop-color="#aad4d8" stop-opacity=".28"/>
+      <stop offset=".62" stop-color="#3e7487" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#6e577f" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="lens" cx="42%" cy="34%" r="66%">
+      <stop offset="0" stop-color="#d7f5ff" stop-opacity=".28"/>
+      <stop offset=".5" stop-color="#81c1d1" stop-opacity=".12"/>
+      <stop offset=".78" stop-color="#3d7288" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#19323f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9f7ff"/>
+      <stop offset=".42" stop-color="#8ac8d7"/>
+      <stop offset=".7" stop-color="#5a8ba5"/>
+      <stop offset="1" stop-color="#7d77a6"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="48"/></filter>
+    <filter id="tiny"><feGaussianBlur stdDeviation="1.1"/></filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <ellipse cx="1180" cy="110" rx="570" ry="520" fill="url(#orb)"/>
+  <ellipse cx="390" cy="720" rx="530" ry="270" fill="url(#ribbon)" filter="url(#soft)" opacity=".72"/>
+  <g filter="url(#soft)" fill="none" stroke-linecap="round">
+    <path d="M-80 780 C210 500 430 930 760 700 C1010 526 1110 836 1500 470" stroke="url(#ribbon)" stroke-width="150" opacity=".7"/>
+    <path d="M-120 520 C240 320 520 680 820 470 C1100 280 1320 500 1680 260" stroke="url(#ribbon2)" stroke-width="118" opacity=".62"/>
+    <path d="M80 410 C390 600 630 350 900 590" stroke="#c8f4fb" stroke-width="26" opacity=".14"/>
+  </g>
+  <g opacity=".72">
+    <ellipse cx="1050" cy="282" rx="206" ry="198" fill="url(#lens)"/>
+    <ellipse cx="1050" cy="282" rx="206" ry="198" fill="none" stroke="url(#edge)" stroke-width="3" opacity=".38" filter="url(#tiny)"/>
+    <ellipse cx="1050" cy="282" rx="184" ry="176" fill="none" stroke="#dffcff" stroke-width="1.4" opacity=".2"/>
+    <path d="M900 198 C962 138 1064 122 1148 166" fill="none" stroke="#e4fbff" stroke-width="10" stroke-linecap="round" opacity=".18" filter="url(#tiny)"/>
+  </g>
+  <g opacity=".52">
+    <rect x="94" y="190" width="330" height="190" rx="95" fill="url(#lens)" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M132 224 C210 192 306 198 376 234" fill="none" stroke="#e9fcff" stroke-width="8" stroke-linecap="round" opacity=".2" filter="url(#tiny)"/>
+  </g>
+  <g opacity=".5">
+    <rect x="1130" y="620" width="420" height="240" rx="118" fill="url(#lens)" stroke="url(#edge)" stroke-width="2"/>
+    <path d="M1170 670 C1260 634 1370 640 1480 690" fill="none" stroke="#e9fcff" stroke-width="9" stroke-linecap="round" opacity=".17" filter="url(#tiny)"/>
+  </g>
+  <ellipse cx="560" cy="330" rx="70" ry="68" fill="url(#lens)" stroke="#bceefa" stroke-width="1.4" opacity=".3"/>
+  <ellipse cx="1440" cy="510" rx="38" ry="36" fill="url(#lens)" stroke="#bceefa" stroke-width="1.2" opacity=".3"/>
+  <rect width="1600" height="1000" fill="#071018" opacity=".28"/>
+</svg>

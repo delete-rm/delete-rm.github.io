@@ -26,6 +26,7 @@ if (themeToggle) {
       /* The visual choice still applies when storage is unavailable. */
     }
     syncThemeControls();
+    window.dispatchEvent(new CustomEvent("delete-rm:theme"));
   });
 }
 
@@ -77,8 +78,448 @@ if (clockNodes.length) {
   setInterval(updateClock, 1000);
 }
 
+const sceneElement = document.querySelector(".scene");
+const liquidFieldElement = document.querySelector(".liquid-field");
+const ambientElement = document.querySelector(".ambient");
+const sceneProbe = new Image();
+sceneProbe.decoding = "async";
+sceneProbe.src = new URL("assets/scene.svg", document.baseURI).href;
+const darkSceneProbe = new Image();
+darkSceneProbe.decoding = "async";
+darkSceneProbe.src = new URL("assets/scene-dark.svg", document.baseURI).href;
+
+const environmentCanvas = document.createElement("canvas");
+const environmentContext = environmentCanvas.getContext("2d", { willReadFrequently: true });
+let environmentPixels = null;
+let environmentWidth = 0;
+let environmentHeight = 0;
+let environmentScaleX = 1;
+let environmentScaleY = 1;
+let environmentReady = false;
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const radialPaint = (context, x, y, radius, color) => {
+  const gradient = context.createRadialGradient(x, y, 0, x, y, Math.max(1, radius));
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+  context.fillStyle = gradient;
+  context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+};
+
+const drawLightEnvironment = () => {
+  const context = environmentContext;
+  const width = environmentCanvas.width;
+  const height = environmentCanvas.height;
+  context.fillStyle = "#f1ece4";
+  context.fillRect(0, 0, width, height);
+
+  const sceneSource = root.dataset.theme === "dark" ? darkSceneProbe : sceneProbe;
+  if (!sceneSource.complete || !sceneSource.naturalWidth) return;
+
+  const rect = sceneElement ? sceneElement.getBoundingClientRect() : {
+    left: -window.innerWidth * 0.12,
+    top: -window.innerHeight * 0.12,
+    width: window.innerWidth * 1.24,
+    height: window.innerHeight * 1.24
+  };
+  const imageRatio = sceneSource.naturalWidth / sceneSource.naturalHeight;
+  const boxRatio = rect.width / rect.height;
+  let drawWidth = rect.width;
+  let drawHeight = rect.height;
+  if (imageRatio > boxRatio) {
+    drawWidth = rect.height * imageRatio;
+  } else {
+    drawHeight = rect.width / imageRatio;
+  }
+  const drawX = rect.left + (rect.width - drawWidth) / 2;
+  const drawY = rect.top + (rect.height - drawHeight) / 2;
+  context.drawImage(
+    sceneSource,
+    drawX * environmentScaleX,
+    drawY * environmentScaleY,
+    drawWidth * environmentScaleX,
+    drawHeight * environmentScaleY
+  );
+
+  const veil = context.createLinearGradient(0, rect.top * environmentScaleY, 0, rect.bottom * environmentScaleY);
+  veil.addColorStop(0, "rgba(255, 250, 244, 0.04)");
+  veil.addColorStop(0.64, "rgba(255, 249, 242, 0.2)");
+  veil.addColorStop(1, "rgba(247, 241, 233, 0.42)");
+  context.fillStyle = veil;
+  context.fillRect(
+    rect.left * environmentScaleX,
+    rect.top * environmentScaleY,
+    rect.width * environmentScaleX,
+    rect.height * environmentScaleY
+  );
+
+  if (liquidFieldElement) {
+    const field = liquidFieldElement.getBoundingClientRect();
+    radialPaint(
+      context,
+      (field.left + field.width * 0.8) * environmentScaleX,
+      (field.top + field.height * 0.18) * environmentScaleY,
+      Math.max(width, height) * 0.42,
+      "rgba(255, 255, 255, 0.2)"
+    );
+    radialPaint(
+      context,
+      (field.left + field.width * 0.2) * environmentScaleX,
+      (field.top + field.height * 0.78) * environmentScaleY,
+      Math.max(width, height) * 0.34,
+      "rgba(186, 230, 232, 0.14)"
+    );
+  }
+};
+
+const drawDarkEnvironment = () => {
+  const context = environmentContext;
+  const width = environmentCanvas.width;
+  const height = environmentCanvas.height;
+  const rect = ambientElement ? ambientElement.getBoundingClientRect() : {
+    left: 0,
+    top: 0,
+    width: window.innerWidth,
+    height: window.innerHeight
+  };
+  context.fillStyle = "#080a0c";
+  context.fillRect(0, 0, width, height);
+  radialPaint(
+    context,
+    (rect.left + rect.width * 0.72) * environmentScaleX,
+    (rect.top + rect.height * 0.1) * environmentScaleY,
+    Math.max(width, height) * 0.42,
+    "rgba(43, 79, 112, 0.38)"
+  );
+  radialPaint(
+    context,
+    (rect.left + rect.width * 0.2) * environmentScaleX,
+    (rect.top + rect.height * 0.38) * environmentScaleY,
+    Math.max(width, height) * 0.34,
+    "rgba(52, 67, 84, 0.24)"
+  );
+  radialPaint(
+    context,
+    (rect.left + rect.width * 0.58) * environmentScaleX,
+    (rect.top + rect.height * 0.92) * environmentScaleY,
+    Math.max(width, height) * 0.3,
+    "rgba(41, 72, 64, 0.23)"
+  );
+  const source = darkSceneProbe.complete && darkSceneProbe.naturalWidth ? darkSceneProbe : null;
+  if (source) {
+    const rect = ambientElement ? ambientElement.getBoundingClientRect() : {
+      left: 0,
+      top: 0,
+      width: window.innerWidth,
+      height: window.innerHeight
+    };
+    const imageRatio = source.naturalWidth / source.naturalHeight;
+    const boxRatio = rect.width / rect.height;
+    let drawWidth = rect.width;
+    let drawHeight = rect.height;
+    if (imageRatio > boxRatio) {
+      drawWidth = rect.height * imageRatio;
+    } else {
+      drawHeight = rect.width / imageRatio;
+    }
+    const drawX = rect.left + (rect.width - drawWidth) / 2;
+    const drawY = rect.top + (rect.height - drawHeight) / 2;
+    context.globalAlpha = 0.74;
+    context.drawImage(
+      source,
+      drawX * environmentScaleX,
+      drawY * environmentScaleY,
+      drawWidth * environmentScaleX,
+      drawHeight * environmentScaleY
+    );
+    context.globalAlpha = 1;
+  }
+  const shade = context.createLinearGradient(0, 0, 0, height);
+  shade.addColorStop(0, "rgba(5, 7, 9, 0.02)");
+  shade.addColorStop(1, "rgba(5, 7, 9, 0.42)");
+  context.fillStyle = shade;
+  context.fillRect(0, 0, width, height);
+};
+
+const refreshEnvironmentProbe = () => {
+  const targetWidth = clamp(Math.round(window.innerWidth * 0.27), 240, 420);
+  const targetHeight = Math.max(160, Math.round(targetWidth * window.innerHeight / Math.max(1, window.innerWidth)));
+  if (environmentCanvas.width !== targetWidth || environmentCanvas.height !== targetHeight) {
+    environmentCanvas.width = targetWidth;
+    environmentCanvas.height = targetHeight;
+  }
+  environmentWidth = targetWidth;
+  environmentHeight = targetHeight;
+  environmentScaleX = targetWidth / Math.max(1, window.innerWidth);
+  environmentScaleY = targetHeight / Math.max(1, window.innerHeight);
+  environmentContext.setTransform(1, 0, 0, 1, 0, 0);
+  environmentContext.clearRect(0, 0, targetWidth, targetHeight);
+  if (root.dataset.theme === "dark") {
+    drawDarkEnvironment();
+  } else {
+    drawLightEnvironment();
+  }
+  environmentPixels = environmentContext.getImageData(0, 0, targetWidth, targetHeight).data;
+  environmentReady = true;
+};
+
+const readEnvironment = (x, y) => {
+  if (!environmentReady) return root.dataset.theme === "dark" ? [24, 37, 45] : [235, 239, 236];
+  const radius = 2;
+  const centerX = Math.round(clamp(x, 0, 1) * (environmentWidth - 1));
+  const centerY = Math.round(clamp(y, 0, 1) * (environmentHeight - 1));
+  let red = 0;
+  let green = 0;
+  let blue = 0;
+  let count = 0;
+  for (let offsetY = -radius; offsetY <= radius; offsetY += 1) {
+    const py = clamp(centerY + offsetY, 0, environmentHeight - 1);
+    for (let offsetX = -radius; offsetX <= radius; offsetX += 1) {
+      const px = clamp(centerX + offsetX, 0, environmentWidth - 1);
+      const index = (py * environmentWidth + px) * 4;
+      red += environmentPixels[index];
+      green += environmentPixels[index + 1];
+      blue += environmentPixels[index + 2];
+      count += 1;
+    }
+  }
+  return [red / count, green / count, blue / count];
+};
+
+const rgbToHsl = (rgb) => {
+  const red = rgb[0] / 255;
+  const green = rgb[1] / 255;
+  const blue = rgb[2] / 255;
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const lightness = (max + min) / 2;
+  if (max === min) return [0, 0, lightness];
+  const delta = max - min;
+  const saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
+  let hue;
+  if (max === red) {
+    hue = (green - blue) / delta + (green < blue ? 6 : 0);
+  } else if (max === green) {
+    hue = (blue - red) / delta + 2;
+  } else {
+    hue = (red - green) / delta + 4;
+  }
+  return [hue / 6, saturation, lightness];
+};
+
+const hslToRgb = (hsl) => {
+  const hue = ((hsl[0] % 1) + 1) % 1;
+  const saturation = clamp(hsl[1], 0, 1);
+  const lightness = clamp(hsl[2], 0, 1);
+  if (saturation === 0) {
+    const value = Math.round(lightness * 255);
+    return [value, value, value];
+  }
+  const q = lightness < 0.5
+    ? lightness * (1 + saturation)
+    : lightness + saturation - lightness * saturation;
+  const p = 2 * lightness - q;
+  const channel = (offset) => {
+    let value = hue + offset;
+    if (value < 0) value += 1;
+    if (value > 1) value -= 1;
+    if (value < 1 / 6) return p + (q - p) * 6 * value;
+    if (value < 1 / 2) return q;
+    if (value < 2 / 3) return p + (q - p) * (2 / 3 - value) * 6;
+    return p;
+  };
+  return [channel(1 / 3), channel(0), channel(-1 / 3)].map((value) => Math.round(value * 255));
+};
+
+const refineEnvironment = (rgb, theme) => {
+  const hsl = rgbToHsl(rgb);
+  hsl[1] = clamp(hsl[1] * (theme === "dark" ? 1.55 : 1.62) + 0.045, 0, 0.82);
+  hsl[2] = theme === "dark"
+    ? clamp(hsl[2] * 1.38 + 0.075, 0.2, 0.62)
+    : clamp(hsl[2] * 0.94 + 0.012, 0.48, 0.96);
+  return hslToRgb(hsl);
+};
+
+const splitEnvironment = (rgb, direction, theme) => {
+  const hsl = rgbToHsl(rgb);
+  const hueShift = theme === "dark" ? 0.04 : 0.06;
+  hsl[0] += direction * hueShift;
+  hsl[1] = clamp(Math.max(hsl[1] * 2.35, theme === "dark" ? 0.46 : 0.4), 0, 0.96);
+  hsl[2] = theme === "dark" ? clamp(hsl[2] * 1.34 + 0.06, 0.2, 0.74) : clamp(hsl[2] + 0.07, 0.6, 0.99);
+  return hslToRgb(hsl);
+};
+
+const environmentSurfaces = [...document.querySelectorAll(".glass")];
+const edgeRefractors = new Map();
+
+const createEdgeRefractor = (surface) => {
+  const lenses = [];
+  ["top", "right", "bottom", "left"].forEach((side) => {
+    const lens = document.createElement("span");
+    lens.className = `lg-refract-edge lg-refract-${side}`;
+    lens.setAttribute("aria-hidden", "true");
+    lens.style.backgroundImage = 'url("assets/scene.svg")';
+    surface.prepend(lens);
+    lenses.push(lens);
+  });
+  edgeRefractors.set(surface, lenses);
+};
+
+const updateEdgeRefractors = (surface) => {
+  let lenses = edgeRefractors.get(surface);
+  if (!lenses) {
+    createEdgeRefractor(surface);
+    lenses = edgeRefractors.get(surface);
+  }
+  const rect = surface.getBoundingClientRect();
+  const theme = root.dataset.theme === "dark" ? "dark" : "light";
+  const pageWidth = Math.max(1, document.documentElement.clientWidth);
+  const pageHeight = Math.max(1, document.documentElement.clientHeight);
+  const scene = sceneElement ? sceneElement.getBoundingClientRect() : {
+    left: 0,
+    top: 0,
+    width: pageWidth,
+    height: pageHeight
+  };
+  const imageSource = theme === "dark" ? "assets/scene-dark.svg" : "assets/scene.svg";
+  const sceneWidth = Math.max(1, scene.width);
+  const sceneHeight = Math.max(1, scene.height);
+  const sceneImage = theme === "dark" ? darkSceneProbe : sceneProbe;
+  const imageRatio = sceneImage.naturalWidth && sceneImage.naturalHeight
+    ? sceneImage.naturalWidth / sceneImage.naturalHeight
+    : 1.6;
+  const boxRatio = sceneWidth / sceneHeight;
+  let drawWidth = sceneWidth;
+  let drawHeight = sceneHeight;
+  if (imageRatio > boxRatio) {
+    drawWidth = sceneHeight * imageRatio;
+  } else {
+    drawHeight = sceneWidth / imageRatio;
+  }
+  const drawX = scene.left + (sceneWidth - drawWidth) / 2;
+  const drawY = scene.top + (sceneHeight - drawHeight) / 2;
+  const viewportX = clamp(rect.left / pageWidth, 0, 1);
+  const viewportY = clamp(rect.top / pageHeight, 0, 1);
+
+  lenses.forEach((lens) => {
+    const side = lens.className.includes("-top")
+      ? "top"
+      : lens.className.includes("-right")
+        ? "right"
+        : lens.className.includes("-bottom")
+          ? "bottom"
+          : "left";
+    const band = 18;
+    const isHorizontal = side === "top" || side === "bottom";
+    const width = isHorizontal ? rect.width : band;
+    const height = isHorizontal ? band : rect.height;
+    const x = side === "right" ? rect.width - band : 0;
+    const y = side === "bottom" ? rect.height - band : 0;
+    const magnification = 1.12;
+    const shiftX = side === "left" ? 7 : side === "right" ? -7 : 0;
+    const shiftY = side === "top" ? 7 : side === "bottom" ? -7 : 0;
+    const lensX = rect.left + x;
+    const lensY = rect.top + y;
+    lens.style.left = `${x}px`;
+    lens.style.top = `${y}px`;
+    lens.style.width = `${width}px`;
+    lens.style.height = `${height}px`;
+    lens.style.backgroundImage = `url("${imageSource}")`;
+    lens.style.backgroundSize = `${drawWidth}px ${drawHeight}px`;
+    lens.style.backgroundPosition = `${drawX - lensX + shiftX}px ${drawY - lensY + shiftY}px`;
+    lens.style.transform = `scale(${magnification})`;
+    lens.style.transformOrigin = isHorizontal
+      ? side === "top" ? "50% 0" : "50% 100%"
+      : side === "left" ? "0 50%" : "100% 50%";
+    lens.style.setProperty("--lg-edge-intensity", theme === "dark" ? "0.42" : "0.34");
+    lens.dataset.viewportX = viewportX.toFixed(3);
+    lens.dataset.viewportY = viewportY.toFixed(3);
+  });
+};
+
+const setSurfaceEnvironment = (surface) => {
+  const rect = surface.getBoundingClientRect();
+  const theme = root.dataset.theme === "dark" ? "dark" : "light";
+  const width = Math.max(1, window.innerWidth);
+  const height = Math.max(1, window.innerHeight);
+  const left = rect.left / width;
+  const right = rect.right / width;
+  const top = rect.top / height;
+  const bottom = rect.bottom / height;
+  const centerX = (rect.left + rect.width / 2) / width;
+  const centerY = (rect.top + rect.height / 2) / height;
+  const points = [
+    [centerX, top],
+    [right, top],
+    [right, centerY],
+    [right, bottom],
+    [centerX, bottom],
+    [left, bottom],
+    [left, centerY],
+    [left, top]
+  ];
+
+  points.forEach(([x, y], index) => {
+    const base = refineEnvironment(readEnvironment(x, y), theme);
+    const neighbour = points[(index + 1) % points.length];
+    const previous = points[(index + points.length - 1) % points.length];
+    const redSplit = splitEnvironment(
+      refineEnvironment(readEnvironment((x + neighbour[0]) / 2, (y + neighbour[1]) / 2), theme),
+      1,
+      theme
+    );
+    const blueSplit = splitEnvironment(
+      refineEnvironment(readEnvironment((x + previous[0]) / 2, (y + previous[1]) / 2), theme),
+      -1,
+      theme
+    );
+    surface.style.setProperty(`--lg-env-local-${index}`, base.join(" "));
+    surface.style.setProperty(`--lg-split-red-${index}`, redSplit.join(" "));
+    surface.style.setProperty(`--lg-split-blue-${index}`, blueSplit.join(" "));
+  });
+
+  const center = refineEnvironment(readEnvironment(centerX, centerY), theme);
+  surface.style.setProperty("--lg-env-wash", center.join(" "));
+  surface.style.setProperty("--lg-dispersion-amount", theme === "dark" ? "0.32" : "0.24");
+  updateEdgeRefractors(surface);
+};
+
+let environmentFrame = 0;
+const syncSurfaceEnvironment = () => {
+  environmentFrame = 0;
+  refreshEnvironmentProbe();
+  environmentSurfaces.forEach(setSurfaceEnvironment);
+};
+
+const scheduleEnvironment = () => {
+  if (!environmentFrame) environmentFrame = requestAnimationFrame(syncSurfaceEnvironment);
+};
+
+sceneProbe.addEventListener("load", scheduleEnvironment);
+sceneProbe.addEventListener("error", scheduleEnvironment);
+darkSceneProbe.addEventListener("load", scheduleEnvironment);
+darkSceneProbe.addEventListener("error", scheduleEnvironment);
+syncSurfaceEnvironment();
+window.addEventListener("resize", scheduleEnvironment);
+window.addEventListener("scroll", scheduleEnvironment, { passive: true });
+window.addEventListener("delete-rm:theme", scheduleEnvironment);
+
 const glassSurfaces = document.querySelectorAll(".glass");
 glassSurfaces.forEach((surface) => {
+  if (!surface.querySelector(":scope > .lg-refraction")) {
+    const refraction = document.createElement("span");
+    refraction.className = "lg-refraction";
+    refraction.setAttribute("aria-hidden", "true");
+    surface.prepend(refraction);
+  }
+  if (!surface.querySelector(":scope > .lg-dispersion")) {
+    const dispersion = document.createElement("span");
+    dispersion.className = "lg-dispersion";
+    dispersion.setAttribute("aria-hidden", "true");
+    surface.prepend(dispersion);
+  }
+
   surface.addEventListener("pointermove", (event) => {
     const rect = surface.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));

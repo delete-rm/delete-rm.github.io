@@ -87,7 +87,6 @@ html[data-theme="light"] .ambient {
   display: none;
 }
 
-html[data-theme="dark"] .scene,
 html[data-theme="dark"] .glass-world,
 html[data-theme="dark"] .liquid-field {
   display: none;
