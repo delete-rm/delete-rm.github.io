@@ -563,9 +563,9 @@ if (story) {
   const captionNode = story.querySelector("[data-story-caption]");
   const mobileCopyNode = story.querySelector("[data-story-mobile-copy]");
   const storyMeta = [
-    { app: "wechat-macos-bot", foot: "3 DEMOS · CLIENT-SIDE", href: "./lab/wechat.html", label: "打开微信机器人", kicker: "01 / SEE", scene: "SCENE 01 / SEE", caption: "VISION / LOCAL MEMORY", copy: "图片、表情、语音不是噪声。微信机器人在本机完成理解，把杂乱输入变成一条有上下文的回复。" },
-    { app: "ios-locator", foot: "LOCAL SESSION · DVT", href: "./lab/locator.html", label: "打开 iOS 定位", kicker: "02 / MOVE", scene: "SCENE 02 / MOVE", caption: "ROUTE / DVT SESSION", copy: "地图选点、一键传送、按真实配速回放路线。每次建立新会话，界面诚实地显示状态与边界。" },
-    { app: "ncmdump-gui", foot: "NCM → MP3 / FLAC", href: "./lab/ncmdump.html", label: "打开 ncmdump GUI", kicker: "03 / CONVERT", scene: "SCENE 03 / CONVERT", caption: "QUEUE / FAIL-SAFE", copy: "拖入、排队、转换、重试。只有目标音频真的出现，才允许删源；每一步都留在本地。" }
+    { app: "wechat-macos-bot", foot: "3 个演示 · 浏览器端", href: "./lab/wechat.html", label: "打开微信机器人", kicker: "01 · 图像理解", scene: "场景 01 · 图像理解", caption: "图像识别 · 本地记忆", copy: "图片、表情、语音不是噪声。微信机器人在本机完成理解，把杂乱输入变成一条有上下文的回复。" },
+    { app: "ios-locator", foot: "本地会话 · DVT", href: "./lab/locator.html", label: "打开 iOS 定位", kicker: "02 · 定位与回放", scene: "场景 02 · 定位与回放", caption: "路线 · DVT 会话", copy: "地图选点、一键传送、按真实配速回放路线。每次建立新会话，界面诚实地显示状态与边界。" },
+    { app: "ncmdump-gui", foot: "NCM → MP3 · FLAC", href: "./lab/ncmdump.html", label: "打开 ncmdump GUI", kicker: "03 · 音频转换", scene: "场景 03 · 音频转换", caption: "队列 · 失败可恢复", copy: "拖入、排队、转换、重试。只有目标音频真的出现，才允许删源；每一步都留在本地。" }
   ];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const desktopStory = window.matchMedia("(min-width: 901px)");

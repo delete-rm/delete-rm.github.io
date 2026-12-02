@@ -913,3 +913,205 @@ html[data-theme="light"] .nav-links a:focus-visible::after {
     transform: none !important;
   }
 }
+
+/* Apple-like editorial type scale for interface labels.
+   Mono is reserved for clocks, coordinates, terminals and aligned numbers. */
+.eyebrow,
+.section-index,
+.chip,
+.brand-name small,
+.hero-meta-item span,
+.identity-copy span,
+.scroll-cue,
+.orbit-label,
+.story-scene-state,
+.story-chapter-index,
+.story-progress-count,
+.story-stage-caption,
+.story-annotation span,
+.project-kicker .year,
+.timeline-date,
+.timeline-tag,
+.now-row span:last-child {
+  font-family: var(--sans);
+  font-style: normal;
+  text-transform: none;
+}
+
+.eyebrow {
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.4;
+}
+
+.section-index {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.4;
+}
+
+.chip {
+  min-height: 26px;
+  padding-inline: 10px;
+  font-size: 12px;
+  font-weight: 450;
+  letter-spacing: -0.008em;
+  line-height: 1.2;
+}
+
+.brand-name small {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: -0.004em;
+  line-height: 1.35;
+}
+
+.nav-clock {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: -0.004em;
+}
+
+.nav-clock [data-clock] {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.hero-meta-item span {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: -0.004em;
+  line-height: 1.4;
+}
+
+.identity-copy span {
+  font-size: 11px;
+  font-weight: 450;
+  letter-spacing: -0.004em;
+}
+
+.scroll-cue {
+  font-size: 12px;
+  font-weight: 450;
+  letter-spacing: -0.008em;
+}
+
+.orbit-label {
+  font-size: 11px;
+  font-weight: 450;
+  letter-spacing: -0.006em;
+}
+
+.story-scene-state {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: -0.006em;
+  line-height: 1.4;
+}
+
+.story-chapter-index {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  line-height: 1.4;
+}
+
+.story-progress-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-stage-caption {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: -0.004em;
+  line-height: 1.4;
+}
+
+.story-stage-caption span:first-child {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.story-annotation span {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: -0.004em;
+  line-height: 1.3;
+}
+
+.project-kicker .year,
+.timeline-date {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: -0.004em;
+  line-height: 1.4;
+}
+
+.timeline-tag {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 450;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.now-row span:last-child {
+  font-size: 10px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+html[data-theme="light"] .eyebrow,
+html[data-theme="light"] .section-index,
+html[data-theme="light"] .brand-name small,
+html[data-theme="light"] .hero-meta-item span,
+html[data-theme="light"] .identity-copy span,
+html[data-theme="light"] .scroll-cue,
+html[data-theme="light"] .story-scene-state,
+html[data-theme="light"] .story-progress-count,
+html[data-theme="light"] .story-stage-caption,
+html[data-theme="light"] .project-kicker .year,
+html[data-theme="light"] .timeline-date,
+html[data-theme="light"] .timeline-tag,
+html[data-theme="light"] .now-row span:last-child {
+  color: var(--ink-soft);
+}
+
+html[data-theme="light"] .chip,
+html[data-theme="light"] .story-chapter-index {
+  color: #285a6b;
+}
+
+@media (max-width: 600px) {
+  .eyebrow,
+  .section-index {
+    font-size: 12px;
+  }
+
+  .chip {
+    min-height: 25px;
+    font-size: 11px;
+  }
+
+  .brand-name small {
+    max-width: 168px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .story-chapter-index {
+    font-size: 10px;
+    letter-spacing: -0.004em;
+  }
+}
