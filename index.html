@@ -7,7 +7,12 @@
     <script>
       try {
         const savedTheme = localStorage.getItem("delete-rm-theme");
-        document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+        const requestedTheme = new URLSearchParams(location.search).get("theme");
+        document.documentElement.dataset.theme = requestedTheme === "dark"
+          ? "dark"
+          : requestedTheme === "light"
+            ? "light"
+            : savedTheme === "dark" ? "dark" : "light";
       } catch (error) {
         document.documentElement.dataset.theme = "light";
       }

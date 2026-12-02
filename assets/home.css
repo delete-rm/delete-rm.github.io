@@ -402,6 +402,36 @@
   align-items: center;
   overflow: hidden;
   padding: clamp(82px, 10vh, 104px) 0 clamp(30px, 5vh, 52px);
+  contain: layout paint;
+}
+
+/*
+ * Newer engines interpolate numeric custom properties on the compositor.
+ * Older ones leave the var() defaults in place, so the JS path above remains
+ * the fallback for the same design.
+ */
+@supports (animation-timeline: view()) {
+  .story {
+    --p: 1;
+    --enter: 1;
+    --enter-offset: 0;
+    animation: story-reveal linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 28%;
+  }
+
+  @keyframes story-reveal {
+    from {
+      --p: 0;
+      --enter: 0;
+      --enter-offset: 1;
+    }
+    to {
+      --p: 1;
+      --enter: 1;
+      --enter-offset: 0;
+    }
+  }
 }
 
 .story-layout {

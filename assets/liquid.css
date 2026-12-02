@@ -105,7 +105,6 @@ html[data-theme="dark"] {
    page behind it, not from a decorative gradient painted on the surface. */
 .glass {
   isolation: isolate;
-  overflow: hidden;
   border-width: 1px !important;
   border-style: solid !important;
   border-color: rgba(255, 255, 255, 0.56) !important;
@@ -133,6 +132,31 @@ html[data-theme="dark"] {
     border-color 0.35s ease,
     box-shadow 0.45s ease,
     background-color 0.35s ease;
+}
+
+/*
+ * Safari paints a backdrop-filtered box as a rectangle before it clips with
+ * `overflow: hidden`. `overflow: clip` keeps the rounded corner intact.
+ */
+.glass,
+.project-card,
+.note-card,
+.note-quote,
+.terminal,
+.contact {
+  overflow: clip;
+}
+
+.project-card::before,
+.project-card::after,
+.project-card .project-preview,
+.note-card::before,
+.note-card::after,
+.terminal::before,
+.terminal::after,
+.contact::before,
+.contact::after {
+  border-radius: inherit;
 }
 
 html[data-theme="dark"] .glass {
@@ -189,7 +213,7 @@ html[data-theme="dark"] .glass {
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
-  overflow: hidden;
+  overflow: clip;
   background: conic-gradient(from 22.5deg at 50% 50%,
     var(--lg-env-edge-0),
     var(--lg-env-edge-1),
@@ -222,51 +246,6 @@ html[data-theme="dark"] .lg-refraction {
   position: absolute;
 }
 
-.lg-refract-edge {
-  position: absolute;
-  z-index: 0;
-  display: block;
-  border-radius: inherit;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  opacity: var(--lg-edge-intensity, 0.34);
-  filter: saturate(1.65) contrast(1.14) brightness(1.12);
-  -webkit-filter: saturate(1.65) contrast(1.14) brightness(1.12);
-  transform-origin: center;
-  will-change: transform;
-  mask-image: linear-gradient(90deg, #000, transparent);
-  -webkit-mask-image: linear-gradient(90deg, #000, transparent);
-}
-
-.lg-refract-top {
-  border-radius: inherit inherit 0 0;
-  mask-image: linear-gradient(180deg, #000, transparent);
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent);
-}
-
-.lg-refract-right {
-  border-radius: inherit 0 inherit 0;
-  mask-image: linear-gradient(270deg, #000, transparent);
-  -webkit-mask-image: linear-gradient(270deg, #000, transparent);
-}
-
-.lg-refract-bottom {
-  border-radius: 0 0 inherit inherit;
-  mask-image: linear-gradient(0deg, #000, transparent);
-  -webkit-mask-image: linear-gradient(0deg, #000, transparent);
-}
-
-.lg-refract-left {
-  border-radius: 0 inherit 0 inherit;
-  mask-image: linear-gradient(90deg, #000, transparent);
-  -webkit-mask-image: linear-gradient(90deg, #000, transparent);
-}
-
-html[data-theme="dark"] .lg-refract-edge {
-  filter: saturate(1.45) contrast(1.12) brightness(1.04);
-  -webkit-filter: saturate(1.45) contrast(1.12) brightness(1.04);
-}
-
 /* A second, wider dispersion ring is masked to the rim's inner bevel. The
    red and blue channels are sampled from opposite sides of the same local
    environment, so the split moves with the page instead of staying orange/blue. */
@@ -278,7 +257,7 @@ html[data-theme="dark"] .lg-refract-edge {
   padding: 4px;
   border-radius: inherit;
   pointer-events: none;
-  overflow: hidden;
+  overflow: clip;
   background:
     conic-gradient(from 20deg at 50% 50%,
       var(--lg-split-red-0) 0deg,
@@ -304,7 +283,7 @@ html[data-theme="dark"] .lg-dispersion {
   opacity: 0.44;
 }
 
-.glass > *:not(.lg-refraction):not(.lg-dispersion):not(.lg-refract-edge) {
+.glass > *:not(.lg-refraction):not(.lg-dispersion) {
   position: relative;
   z-index: 1;
 }

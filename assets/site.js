@@ -52,12 +52,25 @@ if (navToggle && navLinks) {
 }
 
 if (navWrap) {
+  let navFrame = 0;
+  let lastScrolled = null;
+  let lastParallax = -1;
   const syncNav = () => {
-    navWrap.dataset.scrolled = String(window.scrollY > 24);
-    document.documentElement.style.setProperty("--page-scroll", String(Math.round(window.scrollY)));
+    navFrame = 0;
+    const scrollY = Math.round(window.scrollY);
+    if (Math.abs(scrollY - lastParallax) >= 8) {
+      lastParallax = scrollY;
+      root.style.setProperty("--page-scroll", String(Math.round(scrollY / 8) * 8));
+    }
+    const scrolled = window.scrollY > 24;
+    if (scrolled === lastScrolled) return;
+    lastScrolled = scrolled;
+    navWrap.dataset.scrolled = String(scrolled);
   };
   syncNav();
-  window.addEventListener("scroll", syncNav, { passive: true });
+  window.addEventListener("scroll", () => {
+    if (!navFrame) navFrame = requestAnimationFrame(syncNav);
+  }, { passive: true });
 }
 
 const clockNodes = document.querySelectorAll("[data-clock]");
@@ -351,92 +364,6 @@ const splitEnvironment = (rgb, direction, theme) => {
 };
 
 const environmentSurfaces = [...document.querySelectorAll(".glass")];
-const edgeRefractors = new Map();
-
-const createEdgeRefractor = (surface) => {
-  const lenses = [];
-  ["top", "right", "bottom", "left"].forEach((side) => {
-    const lens = document.createElement("span");
-    lens.className = `lg-refract-edge lg-refract-${side}`;
-    lens.setAttribute("aria-hidden", "true");
-    lens.style.backgroundImage = 'url("assets/scene.svg")';
-    surface.prepend(lens);
-    lenses.push(lens);
-  });
-  edgeRefractors.set(surface, lenses);
-};
-
-const updateEdgeRefractors = (surface) => {
-  let lenses = edgeRefractors.get(surface);
-  if (!lenses) {
-    createEdgeRefractor(surface);
-    lenses = edgeRefractors.get(surface);
-  }
-  const rect = surface.getBoundingClientRect();
-  const theme = root.dataset.theme === "dark" ? "dark" : "light";
-  const pageWidth = Math.max(1, document.documentElement.clientWidth);
-  const pageHeight = Math.max(1, document.documentElement.clientHeight);
-  const scene = sceneElement ? sceneElement.getBoundingClientRect() : {
-    left: 0,
-    top: 0,
-    width: pageWidth,
-    height: pageHeight
-  };
-  const imageSource = theme === "dark" ? "assets/scene-dark.svg" : "assets/scene.svg";
-  const sceneWidth = Math.max(1, scene.width);
-  const sceneHeight = Math.max(1, scene.height);
-  const sceneImage = theme === "dark" ? darkSceneProbe : sceneProbe;
-  const imageRatio = sceneImage.naturalWidth && sceneImage.naturalHeight
-    ? sceneImage.naturalWidth / sceneImage.naturalHeight
-    : 1.6;
-  const boxRatio = sceneWidth / sceneHeight;
-  let drawWidth = sceneWidth;
-  let drawHeight = sceneHeight;
-  if (imageRatio > boxRatio) {
-    drawWidth = sceneHeight * imageRatio;
-  } else {
-    drawHeight = sceneWidth / imageRatio;
-  }
-  const drawX = scene.left + (sceneWidth - drawWidth) / 2;
-  const drawY = scene.top + (sceneHeight - drawHeight) / 2;
-  const viewportX = clamp(rect.left / pageWidth, 0, 1);
-  const viewportY = clamp(rect.top / pageHeight, 0, 1);
-
-  lenses.forEach((lens) => {
-    const side = lens.className.includes("-top")
-      ? "top"
-      : lens.className.includes("-right")
-        ? "right"
-        : lens.className.includes("-bottom")
-          ? "bottom"
-          : "left";
-    const band = 18;
-    const isHorizontal = side === "top" || side === "bottom";
-    const width = isHorizontal ? rect.width : band;
-    const height = isHorizontal ? band : rect.height;
-    const x = side === "right" ? rect.width - band : 0;
-    const y = side === "bottom" ? rect.height - band : 0;
-    const magnification = 1.12;
-    const shiftX = side === "left" ? 7 : side === "right" ? -7 : 0;
-    const shiftY = side === "top" ? 7 : side === "bottom" ? -7 : 0;
-    const lensX = rect.left + x;
-    const lensY = rect.top + y;
-    lens.style.left = `${x}px`;
-    lens.style.top = `${y}px`;
-    lens.style.width = `${width}px`;
-    lens.style.height = `${height}px`;
-    lens.style.backgroundImage = `url("${imageSource}")`;
-    lens.style.backgroundSize = `${drawWidth}px ${drawHeight}px`;
-    lens.style.backgroundPosition = `${drawX - lensX + shiftX}px ${drawY - lensY + shiftY}px`;
-    lens.style.transform = `scale(${magnification})`;
-    lens.style.transformOrigin = isHorizontal
-      ? side === "top" ? "50% 0" : "50% 100%"
-      : side === "left" ? "0 50%" : "100% 50%";
-    lens.style.setProperty("--lg-edge-intensity", theme === "dark" ? "0.42" : "0.34");
-    lens.dataset.viewportX = viewportX.toFixed(3);
-    lens.dataset.viewportY = viewportY.toFixed(3);
-  });
-};
 
 const setSurfaceEnvironment = (surface) => {
   const rect = surface.getBoundingClientRect();
@@ -482,7 +409,6 @@ const setSurfaceEnvironment = (surface) => {
   const center = refineEnvironment(readEnvironment(centerX, centerY), theme);
   surface.style.setProperty("--lg-env-wash", center.join(" "));
   surface.style.setProperty("--lg-dispersion-amount", theme === "dark" ? "0.32" : "0.24");
-  updateEdgeRefractors(surface);
 };
 
 let environmentFrame = 0;
@@ -492,8 +418,13 @@ const syncSurfaceEnvironment = () => {
   environmentSurfaces.forEach(setSurfaceEnvironment);
 };
 
+let environmentTimer = 0;
 const scheduleEnvironment = () => {
-  if (!environmentFrame) environmentFrame = requestAnimationFrame(syncSurfaceEnvironment);
+  if (environmentTimer) return;
+  environmentTimer = window.setTimeout(() => {
+    environmentTimer = 0;
+    if (!environmentFrame) environmentFrame = requestAnimationFrame(syncSurfaceEnvironment);
+  }, 120);
 };
 
 sceneProbe.addEventListener("load", scheduleEnvironment);
@@ -502,7 +433,13 @@ darkSceneProbe.addEventListener("load", scheduleEnvironment);
 darkSceneProbe.addEventListener("error", scheduleEnvironment);
 syncSurfaceEnvironment();
 window.addEventListener("resize", scheduleEnvironment);
-window.addEventListener("scroll", scheduleEnvironment, { passive: true });
+window.addEventListener("scroll", () => {
+  if (environmentFrame) {
+    cancelAnimationFrame(environmentFrame);
+    environmentFrame = 0;
+  }
+  scheduleEnvironment();
+}, { passive: true });
 window.addEventListener("delete-rm:theme", scheduleEnvironment);
 
 const glassSurfaces = document.querySelectorAll(".glass");
@@ -520,23 +457,33 @@ glassSurfaces.forEach((surface) => {
     surface.prepend(dispersion);
   }
 
+  let pointerFrame = 0;
+  let pointerEvent = null;
   surface.addEventListener("pointermove", (event) => {
-    const rect = surface.getBoundingClientRect();
-    const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
-    surface.style.setProperty("--mx", `${x * 100}%`);
-    surface.style.setProperty("--my", `${y * 100}%`);
-    surface.style.setProperty("--lg-local-x", `${x * 100}%`);
-    surface.style.setProperty("--lg-local-y", `${y * 100}%`);
-    surface.style.setProperty("--lg-pointer-near", "1");
-    surface.style.setProperty("--lg-parallax-x", ((x - 0.5) * 1.4).toFixed(2));
-    surface.style.setProperty("--lg-parallax-y", ((y - 0.5) * 1.1).toFixed(2));
-    if (!reducedMotion.matches) {
-      surface.style.setProperty("--lg-tilt-x", `${((x - 0.5) * 2.6).toFixed(2)}deg`);
-      surface.style.setProperty("--lg-tilt-y", `${((y - 0.5) * 2.2).toFixed(2)}deg`);
-    }
-    surface.classList.add("is-tracking");
-  });
+    if (event.pointerType === "touch") return;
+    pointerEvent = event;
+    if (pointerFrame) return;
+    pointerFrame = requestAnimationFrame(() => {
+      pointerFrame = 0;
+      const current = pointerEvent;
+      if (!current) return;
+      const rect = surface.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (current.clientX - rect.left) / rect.width));
+      const y = Math.min(1, Math.max(0, (current.clientY - rect.top) / rect.height));
+      surface.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+      surface.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+      surface.style.setProperty("--lg-local-x", `${(x * 100).toFixed(1)}%`);
+      surface.style.setProperty("--lg-local-y", `${(y * 100).toFixed(1)}%`);
+      surface.style.setProperty("--lg-pointer-near", "1");
+      surface.style.setProperty("--lg-parallax-x", ((x - 0.5) * 1.4).toFixed(2));
+      surface.style.setProperty("--lg-parallax-y", ((y - 0.5) * 1.1).toFixed(2));
+      if (!reducedMotion.matches) {
+        surface.style.setProperty("--lg-tilt-x", `${((x - 0.5) * 2.6).toFixed(2)}deg`);
+        surface.style.setProperty("--lg-tilt-y", `${((y - 0.5) * 2.2).toFixed(2)}deg`);
+      }
+      surface.classList.add("is-tracking");
+    });
+  }, { passive: true });
 
   surface.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -544,6 +491,10 @@ glassSurfaces.forEach((surface) => {
   });
 
   surface.addEventListener("pointerleave", () => {
+    if (pointerFrame) {
+      cancelAnimationFrame(pointerFrame);
+      pointerFrame = 0;
+    }
     surface.style.setProperty("--lg-local-x", "50%");
     surface.style.setProperty("--lg-local-y", "16%");
     surface.style.setProperty("--lg-pointer-near", "0");
@@ -618,6 +569,15 @@ if (story) {
   ];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const desktopStory = window.matchMedia("(min-width: 901px)");
+  let stickyOffset = 0;
+  let storyDistance = 1;
+  const supportsScrollTimeline =
+    typeof CSS !== "undefined" &&
+    CSS.supports("animation-timeline: view()");
+  const measureStory = () => {
+    stickyOffset = parseFloat(getComputedStyle(sticky).top) || 0;
+    storyDistance = Math.max(1, story.offsetHeight - window.innerHeight);
+  };
   let activeChapter = -1;
   let switchTimer;
   let lastProgress = -1;
@@ -675,18 +635,18 @@ if (story) {
   const renderStory = () => {
     frame = 0;
     const rect = story.getBoundingClientRect();
-    const stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
-    const distance = Math.max(1, story.offsetHeight - window.innerHeight);
-    const progress = Math.min(1, Math.max(0, (stickyTop - rect.top) / distance));
+    const progress = Math.min(1, Math.max(0, (stickyOffset - rect.top) / storyDistance));
     if (Math.abs(progress - lastProgress) < 0.0002) return;
     lastProgress = progress;
-    const enter = Math.min(1, progress / 0.16);
-    const eased = 1 - Math.pow(1 - Math.min(1, progress / 0.28), 3);
-    story.style.setProperty("--p", eased.toFixed(4));
-    story.style.setProperty("--enter", enter.toFixed(4));
-    story.style.setProperty("--enter-offset", (1 - enter).toFixed(4));
     story.style.setProperty("--scroll", progress.toFixed(4));
     sceneRoot.style.setProperty("--camera-drift", ((progress - 0.5) * 2).toFixed(4));
+    if (!supportsScrollTimeline) {
+      const enter = Math.min(1, progress / 0.16);
+      const eased = 1 - Math.pow(1 - Math.min(1, progress / 0.28), 3);
+      story.style.setProperty("--p", eased.toFixed(4));
+      story.style.setProperty("--enter", enter.toFixed(4));
+      story.style.setProperty("--enter-offset", (1 - enter).toFixed(4));
+    }
     progressBar.style.transform = `scaleX(${0.04 + progress * 0.96})`;
 
     const chapterProgress = Math.min(0.9999, Math.max(0, (progress - 0.18) / 0.76));
@@ -718,10 +678,14 @@ if (story) {
     updateStory();
   };
 
+  measureStory();
   setActiveChapter(0);
   syncStory();
   window.addEventListener("scroll", syncStory, { passive: true });
-  window.addEventListener("resize", syncStory);
+  window.addEventListener("resize", () => {
+    measureStory();
+    syncStory();
+  });
   [reducedMotion, desktopStory].forEach((query) => {
     if (typeof query.addEventListener === "function") {
       query.addEventListener("change", syncStory);
