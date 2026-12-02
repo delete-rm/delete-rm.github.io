@@ -1,4 +1,35 @@
 (() => {
+const themeStorageKey = "delete-rm-theme";
+const themeToggle = document.querySelector("[data-theme-toggle]");
+const themeColor = document.querySelector('meta[name="theme-color"]');
+const root = document.documentElement;
+
+const syncThemeControls = () => {
+  const dark = root.dataset.theme === "dark";
+  if (themeToggle) {
+    themeToggle.setAttribute("aria-pressed", String(dark));
+    themeToggle.setAttribute("aria-label", dark ? "切换到浅色主题" : "切换到深色主题");
+  }
+  if (themeColor) {
+    themeColor.setAttribute("content", dark ? "#080a0c" : "#f2eee7");
+  }
+};
+
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = nextTheme;
+    try {
+      localStorage.setItem(themeStorageKey, nextTheme);
+    } catch (error) {
+      /* The visual choice still applies when storage is unavailable. */
+    }
+    syncThemeControls();
+  });
+}
+
+syncThemeControls();
+
 const navToggle = document.querySelector("[data-nav-toggle]");
 const navLinks = document.querySelector("[data-nav-links]");
 const navWrap = document.querySelector("[data-nav-wrap]");

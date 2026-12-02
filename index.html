@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f2eee7">
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("delete-rm-theme");
+        document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
     <meta name="description" content="delete-rm 的个人主页：在 macOS 上做原生、克制、完整的小工具。微信机器人、iOS 定位模拟器与 ncmdump GUI。">
     <meta property="og:title" content="delete-rm — 把复杂的事，做得安静。">
     <meta property="og:description" content="macOS 原生小工具与 AI 自动化。Execute deletion. No rollback.">
@@ -13,8 +21,14 @@
     <link rel="stylesheet" href="./assets/base.css">
     <link rel="stylesheet" href="./assets/home.css">
     <link rel="stylesheet" href="./assets/glass.css">
+    <link rel="stylesheet" href="./assets/theme.css">
   </head>
   <body>
+    <div class="ambient" aria-hidden="true">
+      <div class="aurora aurora-a"></div>
+      <div class="aurora aurora-b"></div>
+      <div class="aurora aurora-c"></div>
+    </div>
     <div class="scene" data-glisse-backdrop aria-hidden="true"></div>
     <div class="glass-world" aria-hidden="true">
       <div class="glass-world-object glass-world-sphere"></div>
@@ -47,6 +61,15 @@
           </nav>
           <div class="nav-actions">
             <span class="nav-clock">LOCAL <span data-clock>00:00:00</span></span>
+            <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换到深色主题" aria-pressed="false">
+              <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.4"/>
+                <path d="M12 2.4v2.2M12 19.4v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>
+              </svg>
+              <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M20.1 14.6A8.2 8.2 0 0 1 9.4 3.9 8.4 8.4 0 1 0 20.1 14.6Z"/>
+              </svg>
+            </button>
             <a class="icon-link" href="https://github.com/delete-rm" target="_blank" rel="noreferrer" aria-label="打开 GitHub">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                 <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.9c0-1.1.1-1.5-.5-2.2 3-.3 6.2-1.5 6.2-6.7A5.2 5.2 0 0 0 19.3 4 4.9 4.9 0 0 0 19.1.2S18-.1 15 1.7a13.4 13.4 0 0 0-7 0C5 .1 3.9.2 3.9.2A4.9 4.9 0 0 0 3.7 4a5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.2 6.4 6.2 6.7-.6.7-.6 1.4-.5 2.2V21"/>

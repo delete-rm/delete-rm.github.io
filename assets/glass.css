@@ -14,9 +14,17 @@ html {
   background: #f1ece4;
 }
 
+html[data-theme="dark"] {
+  background: #080a0c;
+}
+
 body {
   background: transparent;
   color: var(--glass-ink);
+}
+
+html[data-theme="dark"] body {
+  color: #f3f7f8;
 }
 
 body::after {
