@@ -412,32 +412,50 @@ const setSurfaceEnvironment = (surface) => {
 };
 
 let environmentFrame = 0;
-const syncSurfaceEnvironment = () => {
-  environmentFrame = 0;
-  refreshEnvironmentProbe();
-  environmentSurfaces.forEach(setSurfaceEnvironment);
+let environmentTicking = false;
+let environmentDirty = true;
+let lastEnvironmentScroll = -Infinity;
+const viewportMargin = 160;
+
+const isNearViewport = (surface) => {
+  const rect = surface.getBoundingClientRect();
+  return rect.bottom >= -viewportMargin && rect.top <= window.innerHeight + viewportMargin;
 };
 
-let environmentTimer = 0;
-const scheduleEnvironment = () => {
-  if (environmentTimer) return;
-  environmentTimer = window.setTimeout(() => {
-    environmentTimer = 0;
-    if (!environmentFrame) environmentFrame = requestAnimationFrame(syncSurfaceEnvironment);
-  }, 120);
+const syncSurfaceEnvironment = () => {
+  environmentFrame = 0;
+  environmentTicking = false;
+  if (!environmentDirty) return;
+  environmentDirty = false;
+  refreshEnvironmentProbe();
+  environmentSurfaces.forEach((surface) => {
+    if (isNearViewport(surface)) setSurfaceEnvironment(surface);
+  });
+};
+
+const scheduleEnvironment = (immediate = false) => {
+  environmentDirty = true;
+  if (environmentTicking) return;
+  environmentTicking = true;
+  if (immediate) {
+    environmentFrame = requestAnimationFrame(syncSurfaceEnvironment);
+    return;
+  }
+  environmentFrame = requestAnimationFrame(() => {
+    environmentFrame = requestAnimationFrame(syncSurfaceEnvironment);
+  });
 };
 
 sceneProbe.addEventListener("load", scheduleEnvironment);
 sceneProbe.addEventListener("error", scheduleEnvironment);
 darkSceneProbe.addEventListener("load", scheduleEnvironment);
 darkSceneProbe.addEventListener("error", scheduleEnvironment);
-syncSurfaceEnvironment();
+scheduleEnvironment(true);
 window.addEventListener("resize", scheduleEnvironment);
 window.addEventListener("scroll", () => {
-  if (environmentFrame) {
-    cancelAnimationFrame(environmentFrame);
-    environmentFrame = 0;
-  }
+  const now = performance.now();
+  if (now - lastEnvironmentScroll < 90) return;
+  lastEnvironmentScroll = now;
   scheduleEnvironment();
 }, { passive: true });
 window.addEventListener("delete-rm:theme", scheduleEnvironment);
@@ -459,8 +477,10 @@ glassSurfaces.forEach((surface) => {
 
   let pointerFrame = 0;
   let pointerEvent = null;
+  let hoverTimer = 0;
   surface.addEventListener("pointermove", (event) => {
     if (event.pointerType === "touch") return;
+    window.clearTimeout(hoverTimer);
     pointerEvent = event;
     if (pointerFrame) return;
     pointerFrame = requestAnimationFrame(() => {
@@ -482,6 +502,9 @@ glassSurfaces.forEach((surface) => {
         surface.style.setProperty("--lg-tilt-y", `${((y - 0.5) * 2.2).toFixed(2)}deg`);
       }
       surface.classList.add("is-tracking");
+      hoverTimer = window.setTimeout(() => {
+        surface.classList.remove("is-tracking");
+      }, 1400);
     });
   }, { passive: true });
 
@@ -491,6 +514,7 @@ glassSurfaces.forEach((surface) => {
   });
 
   surface.addEventListener("pointerleave", () => {
+    window.clearTimeout(hoverTimer);
     if (pointerFrame) {
       cancelAnimationFrame(pointerFrame);
       pointerFrame = 0;
