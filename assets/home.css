@@ -577,9 +577,20 @@ html[data-theme="light"] .story-scene-state {
   list-style: none;
 }
 
+.story-chapters-item {
+  display: contents;
+}
+
 .story-chapter {
+  width: 100%;
   grid-area: 1 / 1;
   align-self: start;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
   opacity: 0;
   transform: translate3d(0, 34px, 0) scale(0.985);
   filter: none;
@@ -2561,6 +2572,23 @@ html[data-theme="light"] .project-kicker .year {
   line-height: 1.7;
 }
 
+.project-proof {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 11px 0 0;
+  color: var(--ink-faint);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.project-proof span {
+  color: var(--project-accent);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+}
+
 .project-open {
   display: inline-flex;
   width: 48px;
@@ -3470,6 +3498,7 @@ html[data-theme="light"] .project-kicker .year {
     padding: 11px 12px;
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 12px;
+    color: inherit;
     cursor: pointer;
     opacity: 1;
     pointer-events: auto;
@@ -3833,6 +3862,10 @@ html[data-theme="light"] .project-kicker .year {
 
   .project-copy {
     font-size: 11px;
+  }
+
+  .project-proof {
+    font-size: 9px;
   }
 
   .project-open {

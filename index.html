@@ -8,13 +8,16 @@
       try {
         const savedTheme = localStorage.getItem("delete-rm-theme");
         const requestedTheme = new URLSearchParams(location.search).get("theme");
-        document.documentElement.dataset.theme = requestedTheme === "dark"
-          ? "dark"
-          : requestedTheme === "light"
-            ? "light"
-            : savedTheme === "dark" ? "dark" : "light";
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          requestedTheme === "dark" || requestedTheme === "light"
+            ? requestedTheme
+            : savedTheme === "dark" || savedTheme === "light"
+              ? savedTheme
+              : systemDark ? "dark" : "light";
       } catch (error) {
-        document.documentElement.dataset.theme = "light";
+        document.documentElement.dataset.theme =
+          window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
     </script>
     <meta name="description" content="delete-rm 的个人主页：在 macOS 上做原生、克制、完整的小工具。微信机器人、iOS 定位模拟器与 ncmdump GUI。">
@@ -30,6 +33,16 @@
     <link rel="stylesheet" href="./assets/liquid.css">
   </head>
   <body>
+    <noscript>
+      <style>
+        .reveal { opacity: 1 !important; transform: none !important; }
+        .theme-toggle, .nav-clock { display: none !important; }
+        .story-track { height: auto !important; min-height: 0 !important; }
+        .story-sticky { position: relative !important; height: auto !important; min-height: 0 !important; }
+        .story-stage { display: none !important; }
+        .story-mobile-copy { display: block !important; opacity: 1 !important; }
+      </style>
+    </noscript>
     <div class="ambient" aria-hidden="true">
       <div class="aurora aurora-a"></div>
       <div class="aurora aurora-b"></div>
@@ -65,7 +78,7 @@
               <small>macOS · AI · 小工具</small>
             </span>
           </a>
-          <nav class="nav-links" data-nav-links aria-label="主页导航">
+          <nav class="nav-links" data-nav-links aria-label="主页导航" aria-live="polite">
             <a href="#work">项目</a>
             <a href="#field-notes">近况</a>
             <a href="#process">制作现场</a>
@@ -217,8 +230,9 @@
 <p class="story-mobile-copy" data-story-mobile-copy>图片、表情、语音不是噪声。微信机器人在本机完成理解，把杂乱输入变成一条有上下文的回复。</p>
                 </div>
 
-                <ol class="story-chapters">
-                    <li class="story-chapter is-active" data-story-chapter tabindex="0">
+                <ol class="story-chapters" aria-label="三个产品场景">
+                  <li class="story-chapters-item">
+                  <button class="story-chapter is-active" type="button" data-story-chapter aria-pressed="true">
                     <span class="story-chapter-index">01 · 图像理解</span>
                     <h3>先看懂，再回答。</h3>
                     <p>图片、表情、语音不是噪声。微信机器人在本机完成理解，把杂乱输入变成一条有上下文的回复。</p>
@@ -226,8 +240,10 @@
                       <span class="chip">图像识别</span>
                       <span class="chip">本地记忆</span>
                     </div>
+                  </button>
                   </li>
-                  <li class="story-chapter" data-story-chapter tabindex="0">
+                  <li class="story-chapters-item">
+                  <button class="story-chapter" type="button" data-story-chapter aria-pressed="false">
                     <span class="story-chapter-index">02 · 定位与回放</span>
                     <h3>把地点，变成参数。</h3>
                     <p>地图选点、一键传送、按真实配速回放路线。每次建立新会话，界面诚实地显示状态与边界。</p>
@@ -235,8 +251,10 @@
                       <span class="chip">DVT 会话</span>
                       <span class="chip">1 Hz 回放</span>
                     </div>
+                  </button>
                   </li>
-                  <li class="story-chapter" data-story-chapter tabindex="0">
+                  <li class="story-chapters-item">
+                  <button class="story-chapter" type="button" data-story-chapter aria-pressed="false">
                     <span class="story-chapter-index">03 · 音频转换</span>
                     <h3>把文件，变成音乐。</h3>
                     <p>拖入、排队、转换、重试。只有目标音频真的出现，才允许删源；每一步都留在本地。</p>
@@ -244,6 +262,7 @@
                       <span class="chip">AppKit 原生</span>
                       <span class="chip">失败可恢复</span>
                     </div>
+                  </button>
                   </li>
                 </ol>
 
@@ -485,6 +504,7 @@
                 </div>
                 <h3 class="project-title">微信机器人</h3>
                 <p class="project-copy">让微信小号真正“看懂”图片、表情和语音，带长期记忆、分群人设与本地管理界面。</p>
+                <p class="project-proof"><span>01</span> 图片、表情与语音进入同一条本地理解链。</p>
               </div>
               <a class="project-open" href="./lab/wechat.html" aria-label="打开微信机器人交互演示">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -515,6 +535,7 @@
                 </div>
                 <h3 class="project-title">iOS 定位</h3>
                 <p class="project-copy">地图选点、一键传送、校园路线回放。给 iPhone 和 Android 共用一套克制的本地界面。</p>
+                <p class="project-proof"><span>02</span> 选点、会话、配速回放，都可以在页面里操作。</p>
               </div>
               <a class="project-open" href="./lab/locator.html" aria-label="打开 iOS 定位交互演示">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -560,6 +581,7 @@
                 </div>
                 <h3 class="project-title">ncmdump GUI</h3>
                 <p class="project-copy">把网易云音乐的 .ncm 批量还原成 mp3 / flac，拖进窗口就好，安全删源、失败重试、逐条日志都在一个原生 App 里。</p>
+                <p class="project-proof"><span>03</span> 队列、进度、失败重试和删源确认都在同一个窗口。</p>
               </div>
               <a class="project-open" href="./lab/ncmdump.html" aria-label="打开 ncmdump 交互演示">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">

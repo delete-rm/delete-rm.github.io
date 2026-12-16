@@ -5,6 +5,36 @@ const themeColor = document.querySelector('meta[name="theme-color"]');
 const root = document.documentElement;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+const syncUnavailableControls = () => {
+  document.querySelectorAll("button, input, select, textarea, a[href]").forEach((control) => {
+    if (control.dataset.explicitTabindex !== undefined) return;
+    const style = window.getComputedStyle(control);
+    const rect = control.getBoundingClientRect();
+    const unavailable =
+      style.display === "none" ||
+      style.visibility === "hidden" ||
+      rect.width < 1 ||
+      rect.height < 1;
+    if (unavailable) {
+      if (control.dataset.managedHidden !== "true") {
+        control.dataset.tabindexOriginal = control.getAttribute("tabindex") ?? "";
+        control.dataset.managedHidden = "true";
+      }
+      control.tabIndex = -1;
+      control.setAttribute("aria-hidden", "true");
+      return;
+    }
+    if (control.dataset.managedHidden === "true") {
+      const original = control.dataset.tabindexOriginal;
+      if (original === "") control.removeAttribute("tabindex");
+      else control.setAttribute("tabindex", original);
+      delete control.dataset.tabindexOriginal;
+      delete control.dataset.managedHidden;
+      control.removeAttribute("aria-hidden");
+    }
+  });
+};
+
 const syncThemeControls = () => {
   const dark = root.dataset.theme === "dark";
   if (themeToggle) {
@@ -30,7 +60,32 @@ if (themeToggle) {
   });
 }
 
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+const syncSystemTheme = () => {
+  if (new URLSearchParams(location.search).has("theme")) return;
+  try {
+    const savedTheme = localStorage.getItem(themeStorageKey);
+    if (savedTheme === "dark" || savedTheme === "light") return;
+  } catch (error) {
+    /* Fall through when storage is unavailable. */
+  }
+  const nextTheme = systemTheme.matches ? "dark" : "light";
+  if (root.dataset.theme === nextTheme) return;
+  root.dataset.theme = nextTheme;
+  syncThemeControls();
+  window.dispatchEvent(new CustomEvent("delete-rm:theme"));
+};
+
+if (typeof systemTheme.addEventListener === "function") {
+  systemTheme.addEventListener("change", syncSystemTheme);
+}
+
 syncThemeControls();
+syncUnavailableControls();
+window.addEventListener("resize", () => {
+  window.requestAnimationFrame(syncUnavailableControls);
+}, { passive: true });
+window.addEventListener("load", syncUnavailableControls, { once: true });
 
 const navToggle = document.querySelector("[data-nav-toggle]");
 const navLinks = document.querySelector("[data-nav-links]");
@@ -76,6 +131,7 @@ if (navWrap) {
 
 const clockNodes = document.querySelectorAll("[data-clock]");
 if (clockNodes.length) {
+  let clockTimer = 0;
   const updateClock = () => {
     const now = new Date();
     const time = new Intl.DateTimeFormat("en-GB", {
@@ -89,7 +145,26 @@ if (clockNodes.length) {
     });
   };
   updateClock();
-  setInterval(updateClock, 1000);
+  const startClock = () => {
+    if (clockTimer || document.hidden) return;
+    clockTimer = window.setInterval(() => {
+      if (!document.hidden) updateClock();
+    }, 1000);
+  };
+  const stopClock = () => {
+    if (!clockTimer) return;
+    window.clearInterval(clockTimer);
+    clockTimer = 0;
+  };
+  startClock();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopClock();
+      return;
+    }
+    updateClock();
+    startClock();
+  });
 }
 
 const sceneElement = document.querySelector(".scene");
@@ -529,6 +604,7 @@ window.addEventListener("scroll", () => {
   scheduleEnvironment();
 }, { passive: true });
 const idleEnvironmentTimer = window.setInterval(() => {
+  if (document.hidden) return;
   if (performance.now() - lastScrollActivity < 600) return;
   environmentDirty = false;
 }, 1200);
@@ -650,13 +726,22 @@ if (revealItems.length && "IntersectionObserver" in window) {
 
 const revealNow = () => {
   revealItems.forEach((item) => {
-    if (item.getBoundingClientRect().top < window.innerHeight * 0.94) {
+    const rect = item.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
       item.classList.add("is-visible");
     }
   });
 };
 window.addEventListener("hashchange", revealNow);
 window.addEventListener("load", revealNow);
+let revealScrollFrame = 0;
+window.addEventListener("scroll", () => {
+  if (revealScrollFrame) return;
+  revealScrollFrame = requestAnimationFrame(() => {
+    revealScrollFrame = 0;
+    revealNow();
+  });
+}, { passive: true });
 
 const story = document.querySelector("[data-story]");
 if (story) {
@@ -710,7 +795,9 @@ if (story) {
     const changed = activeChapter !== -1;
     activeChapter = index;
     chapters.forEach((chapter, chapterIndex) => {
-      chapter.classList.toggle("is-active", chapterIndex === index);
+      const active = chapterIndex === index;
+      chapter.classList.toggle("is-active", active);
+      chapter.setAttribute("aria-pressed", String(active));
     });
     panes.forEach((pane, paneIndex) => {
       const active = paneIndex === index;

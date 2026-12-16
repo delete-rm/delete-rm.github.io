@@ -6,11 +6,28 @@
     <meta name="theme-color" content="#080a0c">
     <meta name="description" content="ncmdump GUI 交互演示：把 .ncm 拖入窗口，批量转换、失败重试与安全删源。">
     <title>ncmdump GUI · delete-rm</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("delete-rm-theme");
+        const requestedTheme = new URLSearchParams(location.search).get("theme");
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme =
+          requestedTheme === "dark" || requestedTheme === "light"
+            ? requestedTheme
+            : savedTheme === "dark" || savedTheme === "light"
+              ? savedTheme
+              : systemDark ? "dark" : "light";
+      } catch (error) {
+        document.documentElement.dataset.theme =
+          window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+    </script>
     <link rel="stylesheet" href="../assets/base.css">
     <link rel="stylesheet" href="../assets/lab.css">
     <link rel="stylesheet" href="../assets/ncmdump.css">
   </head>
   <body class="lab-body">
+    <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
     <div class="ambient" aria-hidden="true">
       <div class="aurora aurora-a" style="opacity:.16"></div>
       <div class="aurora aurora-c" style="opacity:.23;background:conic-gradient(from 120deg,#31281e,#806544,#27232c,#806544,#31281e)"></div>
@@ -29,6 +46,15 @@
             <em>LAB / 03</em>
           </div>
           <div class="lab-nav-actions">
+            <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="切换到深色主题" aria-pressed="false">
+              <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.4"/>
+                <path d="M12 2.4v2.2M12 19.4v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>
+              </svg>
+              <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M20.1 14.6A8.2 8.2 0 0 1 9.4 3.9 8.4 8.4 0 1 0 20.1 14.6Z"/>
+              </svg>
+            </button>
             <a class="btn" href="https://github.com/delete-rm/ncmdump-gui" target="_blank" rel="noreferrer">
               <span class="optional">源码</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
