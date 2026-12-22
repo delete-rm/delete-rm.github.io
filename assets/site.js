@@ -5,6 +5,100 @@ const themeColor = document.querySelector('meta[name="theme-color"]');
 const root = document.documentElement;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+/*
+ * WeChat's WebView can tear a page down and reload it without firing a single
+ * page error, so the symptom looks like "the site randomly reloaded". A
+ * heartbeat written while the page is alive tells the next load how the
+ * previous one ended: a clean navigation, a background kill, or a foreground
+ * kill. Without this the cause is unobservable from inside the page.
+ */
+const sessionKey = "delete-rm-session";
+const sessionLogKey = "delete-rm-session-log";
+const diagFlagKey = "delete-rm-diag";
+const readJson = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "null");
+  } catch {
+    return null;
+  }
+};
+const writeJson = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* Storage can be unavailable in locked-down WebViews; diagnostics only. */
+  }
+};
+const readFlag = (key) => {
+  try {
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+};
+const writeFlag = (key, value) => {
+  try {
+    if (value) localStorage.setItem(key, "1");
+    else localStorage.removeItem(key);
+  } catch {
+    /* Ignore unavailable storage. */
+  }
+};
+const markSession = (state) => writeJson(sessionKey, { t: Date.now(), state });
+
+/*
+ * The flag survives the very reload we are chasing: a reload drops the query
+ * string, so `?diag=1` is persisted instead. `?diag=0` turns it back off.
+ * Visitors who never opt in pay nothing - no timer, no storage writes.
+ */
+const diagParam = new URLSearchParams(location.search).get("diag");
+if (diagParam !== null) writeFlag(diagFlagKey, diagParam !== "0" && diagParam !== "off");
+const diagnosticsEnabled = readFlag(diagFlagKey);
+
+const previousSession = readJson(sessionKey);
+if (
+  diagnosticsEnabled &&
+  previousSession &&
+  previousSession.state !== "exited" &&
+  Date.now() - previousSession.t > 20000
+) {
+  const sessionLog = readJson(sessionLogKey) || [];
+  sessionLog.push({ t: previousSession.t, state: previousSession.state });
+  writeJson(sessionLogKey, sessionLog.slice(-8));
+}
+
+if (diagnosticsEnabled) {
+  markSession("active");
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") markSession("active");
+  }, 5000);
+  window.addEventListener("pagehide", () => markSession("exited"));
+  document.addEventListener("visibilitychange", () => {
+    markSession(document.visibilityState === "visible" ? "active" : "hidden");
+  });
+
+  const describe = (entry) => {
+    const seconds = Math.round((Date.now() - entry.t) / 1000);
+    if (entry.state === "exited") return `正常离开 · ${seconds}s 前`;
+    if (seconds < 20) return `仍在运行 · ${seconds}s 前`;
+    return entry.state === "hidden"
+      ? `后台被杀 · ${seconds}s 前`
+      : `前台被杀 · ${seconds}s 前`;
+  };
+  const panel = document.createElement("div");
+  panel.setAttribute("role", "status");
+  panel.setAttribute("data-session-diag", "");
+  panel.style.cssText =
+    "position:fixed;left:8px;bottom:8px;z-index:9999;max-width:78vw;padding:8px 10px;" +
+    "border-radius:10px;font:11px/1.5 ui-monospace,monospace;white-space:pre-wrap;" +
+    "background:rgba(8,16,20,.9);color:#9fe8c8;border:1px solid rgba(159,232,200,.45)";
+  const sessionLog = readJson(sessionLogKey) || [];
+  panel.textContent =
+    `会话诊断 v1\n上次: ${previousSession ? describe(previousSession) : "无记录"}\n` +
+    `历史异常: ${sessionLog.length ? sessionLog.map(describe).join("\n        ") : "暂无"}`;
+  document.body.append(panel);
+}
+
 const syncUnavailableControls = () => {
   document.querySelectorAll("button, input, select, textarea, a[href]").forEach((control) => {
     if (control.dataset.explicitTabindex !== undefined) return;
