@@ -82,10 +82,59 @@ if (typeof systemTheme.addEventListener === "function") {
 
 syncThemeControls();
 syncUnavailableControls();
+const idleAfterMs = 8000;
+let idleTimer = 0;
+let idleDeadline = 0;
+let isIdle = false;
+const setIdle = (nextIdle) => {
+  if (isIdle === nextIdle && (root.dataset.idle === "true") === nextIdle) return;
+  isIdle = nextIdle;
+  if (nextIdle) {
+    root.dataset.idle = "true";
+  } else {
+    delete root.dataset.idle;
+  }
+  window.dispatchEvent(new CustomEvent("delete-rm:idle", { detail: { idle: nextIdle } }));
+};
+const checkIdle = () => {
+  idleTimer = 0;
+  if (document.hidden) return;
+  const remaining = idleDeadline - performance.now();
+  if (remaining > 16) {
+    idleTimer = window.setTimeout(checkIdle, remaining);
+    return;
+  }
+  setIdle(true);
+};
+const scheduleIdle = () => {
+  window.clearTimeout(idleTimer);
+  if (document.hidden) return;
+  idleDeadline = performance.now() + idleAfterMs;
+  idleTimer = window.setTimeout(checkIdle, idleAfterMs);
+};
+const markPageActive = () => {
+  if (document.hidden) return;
+  setIdle(false);
+  const nextDeadline = performance.now() + idleAfterMs;
+  idleDeadline = nextDeadline;
+  if (!idleTimer) {
+    idleTimer = window.setTimeout(checkIdle, idleAfterMs);
+  }
+};
+["pointerdown", "pointermove", "touchstart", "touchmove", "wheel", "scroll", "keydown", "focusin", "click"].forEach((name) => {
+  window.addEventListener(name, markPageActive, { passive: true });
+});
 const syncPageVisibility = () => {
   root.dataset.pageHidden = String(document.hidden);
+  if (document.hidden) {
+    window.clearTimeout(idleTimer);
+    idleTimer = 0;
+    return;
+  }
+  markPageActive();
 };
 syncPageVisibility();
+scheduleIdle();
 document.addEventListener("visibilitychange", syncPageVisibility);
 window.addEventListener("resize", () => {
   window.requestAnimationFrame(syncUnavailableControls);
@@ -115,13 +164,16 @@ if (navWrap) {
   let navFrame = 0;
   let lastScrolled = null;
   let lastPageScroll = -1;
+  const scrollDecorNodes = document.querySelectorAll(".glass-world, .hero-stage");
   const syncNav = () => {
     navFrame = 0;
     const scrollY = Math.round(window.scrollY);
     const pageScroll = Math.round(scrollY / 16) * 16;
     if (pageScroll !== lastPageScroll) {
       lastPageScroll = pageScroll;
-      root.style.setProperty("--page-scroll", String(pageScroll));
+      scrollDecorNodes.forEach((node) => {
+        node.style.setProperty("--page-scroll", String(pageScroll));
+      });
     }
     const scrolled = scrollY > 24;
     if (scrolled === lastScrolled) return;
@@ -164,6 +216,14 @@ if (clockNodes.length) {
   startClock();
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      stopClock();
+      return;
+    }
+    updateClock();
+    startClock();
+  });
+  window.addEventListener("delete-rm:idle", (event) => {
+    if (event.detail.idle) {
       stopClock();
       return;
     }
@@ -618,19 +678,19 @@ const scheduleEnvironment = (immediate = false) => {
 
 sceneProbe.addEventListener("load", () => {
   environmentProbeDirty = true;
-  scheduleEnvironment();
+  scheduleEnvironment(true);
 });
 sceneProbe.addEventListener("error", () => {
   environmentProbeDirty = true;
-  scheduleEnvironment();
+  scheduleEnvironment(true);
 });
 darkSceneProbe.addEventListener("load", () => {
   environmentProbeDirty = true;
-  scheduleEnvironment();
+  if (root.dataset.theme === "dark") scheduleEnvironment(true);
 });
 darkSceneProbe.addEventListener("error", () => {
   environmentProbeDirty = true;
-  scheduleEnvironment();
+  if (root.dataset.theme === "dark") scheduleEnvironment(true);
 });
 scheduleEnvironment(true);
 window.addEventListener("resize", () => {
@@ -642,17 +702,27 @@ window.addEventListener("scroll", () => {
   invalidateSurfaceRects();
   const now = performance.now();
   lastScrollActivity = now;
-  if (now - lastEnvironmentScroll < 260) return;
+  if (now - lastEnvironmentScroll < 420) return;
   lastEnvironmentScroll = now;
   scheduleEnvironment();
 }, { passive: true });
-const idleEnvironmentTimer = window.setInterval(() => {
-  if (document.hidden) return;
-  if (performance.now() - lastScrollActivity < 600) return;
+const cancelPendingEnvironment = () => {
   environmentDirty = false;
-}, 1200);
-window.addEventListener("pagehide", () => window.clearInterval(idleEnvironmentTimer), { once: true });
+  environmentTicking = false;
+  if (environmentFrame) cancelAnimationFrame(environmentFrame);
+  environmentFrame = 0;
+};
+window.addEventListener("pagehide", cancelPendingEnvironment, { once: true });
 window.addEventListener("delete-rm:theme", () => {
+  environmentProbeDirty = true;
+  scheduleEnvironment(true);
+});
+window.addEventListener("delete-rm:idle", (event) => {
+  if (event.detail.idle) {
+    cancelPendingEnvironment();
+    return;
+  }
+  invalidateSurfaceRects();
   environmentProbeDirty = true;
   scheduleEnvironment(true);
 });
@@ -670,7 +740,7 @@ glassSurfaces.forEach((surface) => {
   let pointerY = 0;
   let hoverTimer = 0;
   surface.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch") return;
+    if (event.pointerType === "touch" || document.hidden) return;
     window.clearTimeout(hoverTimer);
     pointerX = event.clientX;
     pointerY = event.clientY;
@@ -730,7 +800,7 @@ glassSurfaces.forEach((surface) => {
 
 let ambientFrame = 0;
 window.addEventListener("pointermove", (event) => {
-  if (ambientFrame || reducedMotion.matches || document.hidden) return;
+  if (ambientFrame || reducedMotion.matches || document.hidden || event.pointerType === "touch") return;
   ambientFrame = requestAnimationFrame(() => {
     ambientFrame = 0;
     const x = event.clientX / Math.max(1, window.innerWidth);
@@ -741,50 +811,28 @@ window.addEventListener("pointermove", (event) => {
 }, { passive: true });
 
 const revealItems = document.querySelectorAll(".reveal");
-if (revealItems.length && "IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0, rootMargin: "0px 0px -8% 0px" }
-  );
-  revealItems.forEach((item) => observer.observe(item));
-  requestAnimationFrame(() => {
-    revealItems.forEach((item) => {
-      const rect = item.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
-        item.classList.add("is-visible");
-        observer.unobserve(item);
-      }
-    });
-  });
-} else {
-  revealItems.forEach((item) => item.classList.add("is-visible"));
+if (revealItems.length) {
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const item = entry.target;
+          const delay = Number(item.dataset.revealDelay || 0);
+          if (delay > 0 && !item.classList.contains("is-visible")) {
+            item.style.setProperty("--reveal-delay", `${delay}ms`);
+          }
+          item.classList.add("is-visible");
+          revealObserver.unobserve(item);
+        });
+      },
+      { threshold: 0.02, rootMargin: "0px 0px -8% 0px" }
+    );
+    revealItems.forEach((item) => revealObserver.observe(item));
+  } else {
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+  }
 }
-
-const revealNow = () => {
-  revealItems.forEach((item) => {
-    const rect = item.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) {
-      item.classList.add("is-visible");
-    }
-  });
-};
-window.addEventListener("hashchange", revealNow);
-window.addEventListener("load", revealNow);
-let revealScrollFrame = 0;
-window.addEventListener("scroll", () => {
-  if (revealScrollFrame) return;
-  revealScrollFrame = requestAnimationFrame(() => {
-    revealScrollFrame = 0;
-    revealNow();
-  });
-}, { passive: true });
 
 const renderSections = document.querySelectorAll(".deferred-section, .story");
 if (renderSections.length && "IntersectionObserver" in window) {
@@ -843,6 +891,20 @@ if (story) {
   let lastDrift = Infinity;
   let lastStyleKey = "";
   let frame = 0;
+  const setCameraDrift = (drift) => {
+    if (drift === lastDrift) return;
+    lastDrift = drift;
+    sceneRoot.style.setProperty("--camera-drift", String(drift));
+  };
+  const resetStoryToStatic = () => {
+    lastStyleKey = "static";
+    lastProgress = 1;
+    story.style.setProperty("--p", "1");
+    story.style.setProperty("--enter", "1");
+    story.style.setProperty("--enter-offset", "0");
+    setCameraDrift(0);
+    progressBar.style.transform = "scaleX(1)";
+  };
 
   const setActiveChapter = (index, syncStage = true) => {
     if (index === activeChapter && chapters[index]?.classList.contains("is-active")) return;
@@ -912,10 +974,7 @@ if (story) {
       }
     }
     const drift = Math.round((progress - 0.5) * 200) / 100;
-    if (drift !== lastDrift) {
-      lastDrift = drift;
-      sceneRoot.style.setProperty("--camera-drift", String(drift));
-    }
+    setCameraDrift(drift);
     progressBar.style.transform = `scaleX(${(0.04 + Math.round(progress * 200) / 200 * 0.96).toFixed(4)})`;
 
     const chapterProgress = Math.min(0.9999, Math.max(0, (progress - 0.18) / 0.76));
@@ -929,17 +988,11 @@ if (story) {
 
   const syncStory = () => {
     if (!desktopStory.matches) {
-      story.style.setProperty("--p", "1");
-      story.style.setProperty("--enter", "1");
-      sceneRoot.style.setProperty("--camera-drift", "0");
-      progressBar.style.transform = "scaleX(1)";
+      resetStoryToStatic();
       return;
     }
     if (reducedMotion.matches) {
-      story.style.setProperty("--p", "1");
-      story.style.setProperty("--enter", "1");
-      sceneRoot.style.setProperty("--camera-drift", "0");
-      progressBar.style.transform = "scaleX(1)";
+      resetStoryToStatic();
       setActiveChapter(0);
       return;
     }
@@ -949,7 +1002,9 @@ if (story) {
   measureStory();
   setActiveChapter(0);
   syncStory();
-  window.addEventListener("scroll", syncStory, { passive: true });
+  window.addEventListener("scroll", () => {
+    if (!frame) syncStory();
+  }, { passive: true });
   window.addEventListener("resize", () => {
     measureStory();
     syncStory();

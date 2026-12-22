@@ -136,28 +136,15 @@ html[data-theme="dark"] {
     background-color 0.35s ease;
 }
 
-/*
- * Safari paints a backdrop-filtered box as a rectangle before it clips with
- * `overflow: hidden`. `overflow: clip` keeps the rounded corner intact.
- */
+/* Keep the rounded backdrop clip without promoting the whole section to a
+   full-height cached paint layer. */
 .glass,
 .project-card,
 .note-card,
 .note-quote,
 .terminal,
 .contact {
-  overflow: clip;
-}
-
-@supports not (overflow: clip) {
-  .glass,
-  .project-card,
-  .note-card,
-  .note-quote,
-  .terminal,
-  .contact {
-    overflow: hidden;
-  }
+  overflow: hidden;
 }
 
 .project-card::before,
@@ -288,7 +275,13 @@ html[data-theme="dark"] .glass::before {
     linear-gradient(116deg, rgba(255, 255, 255, 0.2) 0%, transparent 23%, transparent 66%, rgba(255, 255, 255, 0.1) 85%, transparent 100%) !important;
 }
 
-.glass > * {
+/*
+ * Keep children in normal paint order until a fine pointer is actually over
+ * the surface. Promoting every label with translate3d wastes large texture
+ * memory on phones, where touch pointers never drive the parallax.
+ */
+.glass.is-tracking > *,
+.identity-card.is-tracking > * {
   transform: translate3d(
     calc(var(--lg-parallax-x, 0) * 1px),
     calc(var(--lg-parallax-y, 0) * 1px),
@@ -367,7 +360,7 @@ html[data-theme="dark"] .process-card {
     scale(0.994);
 }
 
-.identity-card > * {
+.identity-card.is-tracking > * {
   transform: translate3d(
     calc(var(--lg-parallax-x, 0) * 2px),
     calc(var(--lg-parallax-y, 0) * 1.6px),

@@ -436,12 +436,6 @@
   animation-play-state: paused !important;
 }
 
-html[data-page-hidden="true"] *,
-html[data-page-hidden="true"] *::before,
-html[data-page-hidden="true"] *::after {
-  animation-play-state: paused !important;
-}
-
 .story-track {
   position: relative;
   height: 380vh;
@@ -1360,7 +1354,16 @@ html[data-theme="light"] .story-annotation-a {
     scale(calc(0.82 + var(--p, 0) * 0.18));
   transform-origin: 50% 50%;
   transition: box-shadow 0.8s var(--ease);
+}
+
+.story.is-rendered .story-device {
   will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-device {
+    will-change: auto;
+  }
 }
 
 .story[data-scene="0"] {
@@ -1841,7 +1844,18 @@ html[data-theme="light"] .story-annotation-a {
   height: 4px;
   border-radius: 50%;
   background: rgba(191, 244, 220, 0.72);
+}
+
+.story-pane.is-active .story-typing i {
   animation: typing-dot 1.35s ease-in-out infinite;
+}
+
+.story-pane.is-active .story-route {
+  animation: story-route-flow 2.6s linear infinite;
+}
+
+.story-pane.is-active .story-route-traveler i {
+  animation: story-traveler-ring 2s var(--ease-soft) infinite;
 }
 
 .story-typing i:nth-child(2) {
@@ -1913,10 +1927,6 @@ html[data-theme="light"] .story-annotation-a {
   stroke-dashoffset: 0;
   stroke-linecap: round;
   filter: drop-shadow(0 0 8px rgba(142, 183, 255, 0.5));
-}
-
-.story-pane-locator.is-active .story-route {
-  animation: story-route-flow 2.6s linear infinite;
 }
 
 @keyframes story-route-flow {
@@ -1993,7 +2003,6 @@ html[data-theme="light"] .story-annotation-a {
   inset: -13px;
   border: 1px solid rgba(174, 207, 255, 0.28);
   border-radius: 50%;
-  animation: story-traveler-ring 2s var(--ease-soft) infinite;
 }
 
 @keyframes story-route-travel {
@@ -2778,7 +2787,7 @@ html[data-theme="light"] .project-kicker .year {
   background: rgba(147, 233, 196, 0.08);
 }
 
-.mini-typing i {
+.deferred-section.is-rendered .mini-typing i {
   width: 4px;
   height: 4px;
   border-radius: 50%;
@@ -3282,7 +3291,7 @@ html[data-theme="light"] .project-kicker .year {
   color: var(--mint);
 }
 
-.cursor {
+.deferred-section.is-rendered .cursor {
   display: inline-block;
   width: 7px;
   height: 14px;

@@ -57,7 +57,7 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  overflow-x: clip;
+  overflow-x: hidden;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
@@ -65,16 +65,6 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-body::after {
-  position: fixed;
-  z-index: 20;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.038;
-  content: "";
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
 }
 
 ::selection {
@@ -800,4 +790,33 @@ h4 {
     opacity: 1;
     transform: none;
   }
+}
+
+/*
+ * A pulse is useful on a live status chip, not on decorative repeats of the
+ * same dot. Keeping the accent ring only on the first in-flow live indicator
+ * avoids a dozen endless compositor animations on the first screen.
+ */
+.status-dot::after {
+  animation: none;
+}
+
+.hero-kicker .status-dot::after,
+.orbit-label .status-dot::after,
+.lab-header .chip:first-of-type .status-dot::after {
+  animation: status-ring 2.6s ease-out infinite;
+}
+
+/*
+ * Motion is decorative. Tear down looping cues while the page is hidden or
+ * nobody has interacted for a while. Removing the animation (instead of
+ * leaving it paused) releases its compositor resources in mobile WebViews.
+ */
+html[data-page-hidden="true"] *,
+html[data-page-hidden="true"] *::before,
+html[data-page-hidden="true"] *::after,
+html[data-idle="true"] *,
+html[data-idle="true"] *::before,
+html[data-idle="true"] *::after {
+  animation: none !important;
 }

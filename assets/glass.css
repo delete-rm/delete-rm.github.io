@@ -27,10 +27,6 @@ html[data-theme="dark"] body {
   color: #f3f7f8;
 }
 
-body::after {
-  opacity: 0.022;
-}
-
 ::-webkit-scrollbar-track {
   background: #f0ebe3;
 }
