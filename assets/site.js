@@ -82,6 +82,11 @@ if (typeof systemTheme.addEventListener === "function") {
 
 syncThemeControls();
 syncUnavailableControls();
+const syncPageVisibility = () => {
+  root.dataset.pageHidden = String(document.hidden);
+};
+syncPageVisibility();
+document.addEventListener("visibilitychange", syncPageVisibility);
 window.addEventListener("resize", () => {
   window.requestAnimationFrame(syncUnavailableControls);
 }, { passive: true });
@@ -506,6 +511,13 @@ const setSurfaceEnvironment = (surface) => {
 
   const insetX = Math.min(0.03, 24 / width);
   const insetY = Math.min(0.04, 18 / height);
+  const center = refineEnvironment(readEnvironment(centerX, centerY), theme);
+  const values = {
+    local: [],
+    red: [],
+    blue: [],
+    wash: center.join(" ")
+  };
 
   points.forEach(([x, y], index) => {
     const inwardX = centerX + (x - centerX) * (1 - insetX * 8);
@@ -525,13 +537,44 @@ const setSurfaceEnvironment = (surface) => {
       theme
     );
     const mixed = base.map((channel, channelIndex) => Math.round(channel * 0.68 + inner[channelIndex] * 0.32));
-    surface.style.setProperty(`--lg-env-local-${index}`, mixed.join(" "));
-    surface.style.setProperty(`--lg-split-red-${index}`, redSplit.join(" "));
-    surface.style.setProperty(`--lg-split-blue-${index}`, blueSplit.join(" "));
+    values.local.push(mixed.join(" "));
+    values.red.push(redSplit.join(" "));
+    values.blue.push(blueSplit.join(" "));
   });
 
-  const center = refineEnvironment(readEnvironment(centerX, centerY), theme);
-  surface.style.setProperty("--lg-env-wash", center.join(" "));
+  const nextKey = [
+    theme,
+    Math.round(rect.left),
+    Math.round(rect.top),
+    Math.round(rect.width),
+    Math.round(rect.height),
+    ...values.local,
+    ...values.red,
+    ...values.blue,
+    values.wash
+  ].join("|");
+  if (surface.dataset.envKey === nextKey) return;
+  const previousKey = surface.dataset.envKey;
+  if (previousKey !== undefined) {
+    const previous = previousKey.split("|");
+    const offset = 5;
+    values.local.forEach((value, index) => {
+      if (previous[offset + index] !== value) surface.style.setProperty(`--lg-env-local-${index}`, value);
+    });
+    values.red.forEach((value, index) => {
+      if (previous[offset + 8 + index] !== value) surface.style.setProperty(`--lg-split-red-${index}`, value);
+    });
+    values.blue.forEach((value, index) => {
+      if (previous[offset + 16 + index] !== value) surface.style.setProperty(`--lg-split-blue-${index}`, value);
+    });
+    if (previous[offset + 24] !== values.wash) surface.style.setProperty("--lg-env-wash", values.wash);
+  } else {
+    values.local.forEach((value, index) => surface.style.setProperty(`--lg-env-local-${index}`, value));
+    values.red.forEach((value, index) => surface.style.setProperty(`--lg-split-red-${index}`, value));
+    values.blue.forEach((value, index) => surface.style.setProperty(`--lg-split-blue-${index}`, value));
+    surface.style.setProperty("--lg-env-wash", values.wash);
+  }
+  surface.dataset.envKey = nextKey;
 };
 
 let environmentFrame = 0;
@@ -599,7 +642,7 @@ window.addEventListener("scroll", () => {
   invalidateSurfaceRects();
   const now = performance.now();
   lastScrollActivity = now;
-  if (now - lastEnvironmentScroll < 180) return;
+  if (now - lastEnvironmentScroll < 260) return;
   lastEnvironmentScroll = now;
   scheduleEnvironment();
 }, { passive: true });
@@ -687,7 +730,7 @@ glassSurfaces.forEach((surface) => {
 
 let ambientFrame = 0;
 window.addEventListener("pointermove", (event) => {
-  if (ambientFrame || reducedMotion.matches) return;
+  if (ambientFrame || reducedMotion.matches || document.hidden) return;
   ambientFrame = requestAnimationFrame(() => {
     ambientFrame = 0;
     const x = event.clientX / Math.max(1, window.innerWidth);
@@ -742,6 +785,21 @@ window.addEventListener("scroll", () => {
     revealNow();
   });
 }, { passive: true });
+
+const renderSections = document.querySelectorAll(".deferred-section, .story");
+if (renderSections.length && "IntersectionObserver" in window) {
+  const renderObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle("is-rendered", entry.isIntersecting);
+      });
+    },
+    { rootMargin: "180px 0px 180px 0px" }
+  );
+  renderSections.forEach((section) => renderObserver.observe(section));
+} else {
+  renderSections.forEach((section) => section.classList.add("is-rendered"));
+}
 
 const story = document.querySelector("[data-story]");
 if (story) {
@@ -865,6 +923,7 @@ if (story) {
   };
 
   const updateStory = () => {
+    if (!sceneRoot.classList.contains("is-rendered")) return;
     if (!frame) frame = requestAnimationFrame(renderStory);
   };
 

@@ -387,6 +387,61 @@
   scroll-margin-top: 92px;
 }
 
+/*
+ * Off-screen editorial sections are independent of the sticky story.
+ * Let the browser skip their paint work until they approach the viewport.
+ */
+.deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
+}
+
+.deferred-section#work {
+  contain-intrinsic-size: auto 1400px;
+}
+
+.deferred-section#field-notes {
+  contain-intrinsic-size: auto 1330px;
+}
+
+.deferred-section#process {
+  contain-intrinsic-size: auto 880px;
+}
+
+.deferred-section#contact {
+  contain-intrinsic-size: auto 690px;
+}
+
+@media (max-width: 900px) {
+  .deferred-section#work {
+    contain-intrinsic-size: auto 1900px;
+  }
+
+  .deferred-section#field-notes {
+    contain-intrinsic-size: auto 1940px;
+  }
+
+  .deferred-section#process {
+    contain-intrinsic-size: auto 1260px;
+  }
+
+  .deferred-section#contact {
+    contain-intrinsic-size: auto 640px;
+  }
+}
+
+/* Pause decorative loops while their section is outside the viewport. */
+.deferred-section:not(.is-rendered) *,
+.story:not(.is-rendered) * {
+  animation-play-state: paused !important;
+}
+
+html[data-page-hidden="true"] *,
+html[data-page-hidden="true"] *::before,
+html[data-page-hidden="true"] *::after {
+  animation-play-state: paused !important;
+}
+
 .story-track {
   position: relative;
   height: 380vh;
