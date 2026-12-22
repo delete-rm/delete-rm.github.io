@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
   <defs>
     <radialGradient id="sky" cx="72%" cy="8%" r="86%">
-      <stop offset="0" stop-color="#fbfaf6"/>
-      <stop offset=".38" stop-color="#eaf4f5"/>
-      <stop offset=".72" stop-color="#f5eee4"/>
-      <stop offset="1" stop-color="#e7e2d8"/>
+      <stop offset="0" stop-color="#fffefb"/>
+      <stop offset=".3" stop-color="#e2f0f3"/>
+      <stop offset=".62" stop-color="#e9dfd0"/>
+      <stop offset="1" stop-color="#cfc9bd"/>
     </radialGradient>
     <radialGradient id="orb" cx="36%" cy="28%" r="76%">
       <stop offset="0" stop-color="#ffffff" stop-opacity=".96"/>

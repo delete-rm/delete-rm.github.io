@@ -65,6 +65,18 @@ html[data-theme="dark"] .scene {
     linear-gradient(180deg, rgba(255, 250, 244, 0.04), rgba(255, 249, 242, 0.2) 64%, rgba(247, 241, 233, 0.42));
 }
 
+/*
+ * The veil above washes the lower half back up to near-white, which cancels the
+ * value range the gradient just established. In light mode it becomes a real
+ * vignette instead: the centre stays clean so content keeps full contrast,
+ * while the corners drop away to frame the page.
+ */
+html[data-theme="light"] .scene::after {
+  background:
+    radial-gradient(ellipse 78% 62% at 52% 40%, rgba(255, 255, 255, 0) 42%, rgba(150, 170, 168, 0.16) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 34%, rgba(120, 132, 126, 0.12));
+}
+
 html[data-theme="dark"] .scene::after {
   background:
     linear-gradient(180deg, rgba(5, 8, 11, 0.08), rgba(5, 8, 11, 0.26) 58%, rgba(5, 8, 11, 0.46));
@@ -260,6 +272,46 @@ html[data-theme="dark"] .scene::after {
   box-shadow: inset 0 0 0 22vw rgba(255, 255, 255, 0.018);
   opacity: 0.7;
   transform: translate3d(0, calc(var(--page-scroll, 0) * -0.028px), 0) rotate(calc(var(--page-scroll, 0) * -0.003deg));
+}
+
+/*
+ * Depth in the light theme comes from atmospheric perspective, not from more
+ * objects. Everything above sits at one plane: white rims, white fills, equal
+ * blur, so the field reads as smudges rather than as glass in space. Here the
+ * near objects get a lit face and a real contact shadow, while the far ones
+ * lose contrast and sharpness so the eye reads three planes.
+ */
+html[data-theme="light"] .glass-world-sphere {
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 16px 22px 46px rgba(255, 255, 255, 0.72),
+    inset -34px -34px 62px rgba(74, 138, 158, 0.28),
+    0 34px 76px -22px rgba(32, 74, 90, 0.26),
+    0 90px 170px -70px rgba(32, 74, 90, 0.22);
+}
+
+html[data-theme="light"] .glass-world-lens {
+  border-color: rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 0 0 7px rgba(255, 255, 255, 0.2),
+    inset 12px 18px 36px rgba(255, 255, 255, 0.68),
+    inset -20px -24px 46px rgba(74, 138, 158, 0.26),
+    0 22px 48px -16px rgba(32, 74, 90, 0.24);
+}
+
+html[data-theme="light"] .glass-world-ribbon {
+  opacity: 0.38;
+  filter: blur(3px);
+}
+
+html[data-theme="light"] .glass-world-pebble {
+  opacity: 0.42;
+  filter: blur(2px);
+}
+
+html[data-theme="light"] .glass-world-orbit {
+  opacity: 0.4;
+  border-color: rgba(255, 255, 255, 0.34);
 }
 
 .glass-world-orbit::before {
