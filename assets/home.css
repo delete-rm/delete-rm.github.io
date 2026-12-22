@@ -63,6 +63,31 @@
   opacity: 0.38;
 }
 
+/*
+ * The gradient above is a dark-canvas one: it opens on pure white, which on a
+ * pale page simply vanishes and leaves the phrase looking half-rendered.
+ * In light mode the highlight travels through the mid tones instead, so the
+ * word keeps a glassy sheen and stays legible at every stop.
+ */
+html[data-theme="light"] .hero h1 .glass-word {
+  background: linear-gradient(
+    142deg,
+    #1d4f63 0%,
+    #2f7d93 30%,
+    #1a5f7a 52%,
+    #4aa0b4 74%,
+    #16495c 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 10px 30px rgba(30, 96, 118, 0.16));
+}
+
+html[data-theme="light"] .hero h1 .glass-word::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  opacity: 0.5;
+}
+
 .hero-intro {
   max-width: 550px;
   margin-top: 30px;
@@ -106,15 +131,16 @@
 .hero-meta-item strong {
   font-family: var(--mono);
   font-size: 20px;
-  font-weight: 450;
+  font-weight: 500;
   letter-spacing: -0.06em;
   line-height: 1;
 }
 
 .hero-meta-item span {
   color: var(--ink-faint);
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 .hero-stage {
@@ -219,6 +245,48 @@
     linear-gradient(180deg, transparent 54%, rgba(7, 12, 15, 0.52)),
     radial-gradient(circle at 30% 20%, rgba(178, 229, 244, 0.16), transparent 30%);
   pointer-events: none;
+}
+
+/*
+ * Everything above is a dark-canvas treatment: the photo is dimmed to 0.88
+ * brightness, a near-black gradient is laid over its lower half, and the
+ * drop shadow is 54% black. On a pale page that turns the portrait into a
+ * muddy blob with a hard black halo, which is the single heaviest object on
+ * an otherwise airy screen. In light mode the photo keeps its own exposure
+ * and the rim does the framing instead.
+ */
+html[data-theme="light"] .portrait-shell {
+  background: conic-gradient(
+    from 210deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(126, 200, 222, 0.98),
+    rgba(255, 255, 255, 0.95) 28%,
+    rgba(234, 198, 152, 0.9) 47%,
+    rgba(255, 255, 255, 0.95) 67%,
+    rgba(112, 188, 216, 0.98),
+    rgba(255, 255, 255, 0.95)
+  );
+  box-shadow:
+    0 26px 64px -24px rgba(16, 34, 41, 0.46),
+    0 0 0 1px rgba(255, 255, 255, 0.95),
+    0 0 76px rgba(120, 196, 220, 0.24);
+}
+
+html[data-theme="light"] .portrait-shell img {
+  filter: saturate(1.02) contrast(1.05) brightness(1.03);
+}
+
+html[data-theme="light"] .portrait-shell::after {
+  background:
+    linear-gradient(180deg, transparent 64%, rgba(20, 35, 42, 0.16)),
+    radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.3), transparent 36%);
+}
+
+html[data-theme="light"] .portrait-shell::before {
+  border-color: rgba(255, 255, 255, 0.6);
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.66), transparent 26%, transparent 58%, rgba(255, 255, 255, 0.2)),
+    radial-gradient(ellipse at 26% 8%, rgba(255, 255, 255, 0.5), transparent 34%);
 }
 
 .orbit-label {
@@ -2585,6 +2653,31 @@ html[data-theme="light"] .story-annotation-a {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 22px;
   background: rgba(7, 10, 12, 0.42);
+}
+
+/*
+ * The slab above is a dark-canvas value: on a light card it becomes a black
+ * rectangle with an app window pasted on top, and the window is guillotined
+ * where the preview ends. In light mode the preview is a soft well and a fade
+ * lets the mockup dissolve into the card instead of being cut off.
+ */
+html[data-theme="light"] .project-preview {
+  border-color: rgba(255, 255, 255, 0.75);
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.46) 58%, rgba(226, 238, 241, 0.55));
+}
+
+html[data-theme="light"] .project-preview::after {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 26%;
+  border-radius: 0 0 22px 22px;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.9));
 }
 
 .project-body {

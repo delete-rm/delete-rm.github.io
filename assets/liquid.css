@@ -1109,3 +1109,47 @@ html[data-theme="light"] .story-chapter-index {
     letter-spacing: -0.004em;
   }
 }
+
+/*
+ * Light theme needs its own material. The base `.glass` values are tuned for a
+ * dark canvas: a 1.2% white fill and a white rim disappear against a pale
+ * backdrop, which is why every light surface used to look like a smudge.
+ * Here separation comes from three things Apple's glass always has - a fill
+ * brighter than the page, a crisp specular rim, and a tight contact shadow
+ * hugging the bottom edge before the broad ambient one.
+ */
+html[data-theme="light"] .glass {
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  background:
+    radial-gradient(ellipse 126% 90% at 18% -8%, rgb(var(--lg-env-wash) / 0.46), transparent 60%),
+    linear-gradient(
+      154deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.66) 34%,
+      rgba(255, 255, 255, 0.54) 68%,
+      rgba(255, 255, 255, 0.76) 100%
+    ),
+    rgba(255, 255, 255, 0.64) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.4),
+    inset 0 14px 26px -20px rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(16, 34, 41, 0.08),
+    0 3px 8px -2px rgba(16, 34, 41, 0.07),
+    0 14px 32px -18px rgba(16, 34, 41, 0.24),
+    0 40px 90px -56px rgba(16, 34, 41, 0.34) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(172%) brightness(1.045) !important;
+  backdrop-filter: blur(9px) saturate(172%) brightness(1.045) !important;
+}
+
+/* Hairline separators inside a light panel need to read as cut glass, not as
+   a soft grey band that swallows the content above it. */
+html[data-theme="light"] .glass::after {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.85),
+    rgba(255, 255, 255, 0.12) 42%,
+    rgba(20, 35, 42, 0.05) 100%
+  );
+}

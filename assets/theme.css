@@ -22,15 +22,15 @@ html[data-theme="light"] {
   --core-shadow: rgba(61, 91, 101, 0.1);
   --ice: #2d6a7c;
   --glass-ink: #14232a;
-  --glass-ink-soft: rgba(22, 42, 51, 0.66);
-  --glass-ink-faint: rgba(22, 42, 51, 0.46);
+  --glass-ink-soft: rgba(20, 35, 42, 0.76);
+  --glass-ink-faint: rgba(20, 35, 42, 0.62);
   --glass-edge: rgba(255, 255, 255, 0.72);
   --lg-glass: rgba(255, 255, 255, 0.13);
   --bg: #f1ece4;
   --bg-raised: #f7f3ec;
   --ink: #14232a;
-  --ink-soft: rgba(22, 42, 51, 0.7);
-  --ink-faint: rgba(22, 42, 51, 0.5);
+  --ink-soft: rgba(20, 35, 42, 0.78);
+  --ink-faint: rgba(20, 35, 42, 0.64);
   --line: rgba(30, 64, 76, 0.14);
   --line-soft: rgba(30, 64, 76, 0.08);
   --glass: rgba(255, 255, 255, 0.13);
@@ -820,11 +820,20 @@ html[data-theme="light"] .story-annotation span {
 }
 
 html[data-theme="light"] .section-title .thin,
-html[data-theme="light"] .contact h2 span,
+html[data-theme="light"] .contact h2 span {
+  color: var(--ink-soft);
+  text-shadow: none;
+}
+
+/*
+ * The second line of the story headline is the accent of the statement, not a
+ * de-emphasis. Folding it into the `--ink-soft` group above made both lines the
+ * same weight and colour, which flattened the headline into a grey block.
+ */
 html[data-theme="light"] .story-display-line-b,
 html[data-theme="light"] .story[data-scene="1"] .story-display-line-b,
 html[data-theme="light"] .story[data-scene="2"] .story-display-line-b {
-  color: var(--ink-soft);
+  color: var(--ice);
   text-shadow: none;
 }
 
