@@ -819,7 +819,16 @@ html[data-theme="light"] .story-annotation span {
   color: var(--ink-soft);
 }
 
-html[data-theme="light"] .section-title .thin,
+/*
+ * Every two-line statement on the site uses the same rhythm: the first line
+ * carries the ink, the second carries the accent. Section titles were the last
+ * ones still folding their second line into `--ink-soft`, which read as a
+ * de-emphasis next to the hero and the story headline.
+ */
+html[data-theme="light"] .section-title .thin {
+  color: var(--ice);
+}
+
 html[data-theme="light"] .contact h2 span {
   color: var(--ink-soft);
   text-shadow: none;

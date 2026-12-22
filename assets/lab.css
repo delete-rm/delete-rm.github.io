@@ -48,7 +48,8 @@ html[data-theme="light"] .lab-header h1 {
 }
 
 html[data-theme="light"] .lab-header h1 span {
-  color: rgba(22, 42, 51, 0.52);
+  color: var(--ice);
+  font-weight: 400;
 }
 
 html[data-theme="light"] .lab-note {
