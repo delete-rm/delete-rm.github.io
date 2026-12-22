@@ -90,6 +90,38 @@ html[data-theme="dark"] .scene::after {
   overflow: hidden;
 }
 
+/*
+ * Chapter light. Apple's Liquid Glass brief says the material should change
+ * with the content and the context it is used in; here the page has one light
+ * source that travels as you read, so each chapter gets its own temperature.
+ * The layers are pre-rendered and cross-faded on opacity only - a compositor
+ * transition - rather than animating a gradient, which would repaint the whole
+ * viewport every frame on a phone.
+ */
+.chapter-light {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.chapter-light i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.chapter-light i.is-on {
+  opacity: 1;
+}
+
+/* Dark mode has its own animated aurora; stacking a second, static light on
+   top of it would fight the one that is already there. */
+html[data-theme="dark"] .chapter-light {
+  display: none;
+}
+
 .liquid-field::before {
   position: absolute;
   inset: 0;

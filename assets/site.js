@@ -360,6 +360,61 @@ const radialPaint = (context, x, y, radius, color) => {
   context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 };
 
+/*
+ * One palette drives both the visible light and the canvas the glass samples
+ * from. If the two ever disagree the glass refracts a colour that is not on
+ * screen, which reads as a tint bug rather than as material.
+ */
+const chapterLight = [
+  { id: "top", a: [140, 208, 222, 0.54], b: [246, 212, 176, 0.38] },
+  { id: "story", a: [126, 168, 246, 0.48], b: [150, 214, 236, 0.34] },
+  { id: "work", a: [244, 196, 146, 0.52], b: [150, 206, 222, 0.34] },
+  { id: "field-notes", a: [178, 158, 236, 0.46], b: [240, 198, 170, 0.34] },
+  { id: "process", a: [140, 206, 206, 0.46], b: [244, 200, 160, 0.32] },
+  { id: "contact", a: [242, 176, 168, 0.5], b: [240, 206, 150, 0.38] }
+];
+const chapterLightById = new Map(chapterLight.map((entry) => [entry.id, entry]));
+const rgba = (channels) => `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${channels[3]})`;
+const chapterLightElement = document.createElement("div");
+chapterLightElement.className = "chapter-light";
+chapterLightElement.setAttribute("aria-hidden", "true");
+const chapterLightLayers = new Map();
+chapterLight.forEach((entry) => {
+  const layer = document.createElement("i");
+  layer.style.background =
+    `radial-gradient(70% 60% at 78% 4%, ${rgba(entry.a)}, transparent 72%),` +
+    `radial-gradient(64% 56% at 12% 94%, ${rgba(entry.b)}, transparent 74%)`;
+  chapterLightElement.append(layer);
+  chapterLightLayers.set(entry.id, layer);
+});
+document.body.append(chapterLightElement);
+
+let activeChapterLight = chapterLight[0];
+const setChapterLight = (id) => {
+  const next = chapterLightById.get(id);
+  if (!next || next === activeChapterLight) return;
+  activeChapterLight = next;
+  chapterLightLayers.forEach((layer, key) => {
+    layer.classList.toggle("is-on", key === id);
+  });
+  environmentProbeDirty = true;
+  scheduleEnvironment(true);
+};
+chapterLightLayers.get("top").classList.add("is-on");
+
+const chapterTargets = document.querySelectorAll("[data-chapter]");
+if (chapterTargets.length && "IntersectionObserver" in window) {
+  const chapterObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setChapterLight(entry.target.dataset.chapter);
+      });
+    },
+    { rootMargin: "-42% 0px -42% 0px", threshold: 0 }
+  );
+  chapterTargets.forEach((target) => chapterObserver.observe(target));
+}
+
 const drawLightEnvironment = () => {
   const context = environmentContext;
   const width = environmentCanvas.width;
@@ -398,15 +453,31 @@ const drawLightEnvironment = () => {
   );
 
   const veil = context.createLinearGradient(0, rect.top * environmentScaleY, 0, rect.bottom * environmentScaleY);
-  veil.addColorStop(0, "rgba(255, 250, 244, 0.04)");
-  veil.addColorStop(0.64, "rgba(255, 249, 242, 0.2)");
-  veil.addColorStop(1, "rgba(247, 241, 233, 0.42)");
+  veil.addColorStop(0, "rgba(255, 255, 255, 0.1)");
+  veil.addColorStop(0.34, "rgba(255, 255, 255, 0)");
+  veil.addColorStop(1, "rgba(120, 132, 126, 0.12)");
   context.fillStyle = veil;
   context.fillRect(
     rect.left * environmentScaleX,
     rect.top * environmentScaleY,
     rect.width * environmentScaleX,
     rect.height * environmentScaleY
+  );
+
+  // Mirror the chapter light so the glass refracts what is actually on screen.
+  radialPaint(
+    context,
+    (rect.left + rect.width * 0.76) * environmentScaleX,
+    (rect.top + rect.height * 0.06) * environmentScaleY,
+    rect.width * 0.58 * environmentScaleX,
+    rgba(activeChapterLight.a)
+  );
+  radialPaint(
+    context,
+    (rect.left + rect.width * 0.14) * environmentScaleX,
+    (rect.top + rect.height * 0.92) * environmentScaleY,
+    rect.width * 0.54 * environmentScaleX,
+    rgba(activeChapterLight.b)
   );
 
   if (liquidFieldElement) {
@@ -523,15 +594,13 @@ const refreshEnvironmentProbe = () => {
   } else {
     drawLightEnvironment();
   }
-  if (
-    !environmentPixels ||
-    environmentPixelsWidth !== targetWidth ||
-    environmentPixelsHeight !== targetHeight
-  ) {
-    environmentPixels = environmentContext.getImageData(0, 0, targetWidth, targetHeight).data;
-    environmentPixelsWidth = targetWidth;
-    environmentPixelsHeight = targetHeight;
-  }
+  // Re-read on every redraw. Reading only when the buffer was missing or the
+  // size changed meant the canvas was repainted but the samples stayed frozen
+  // at the first frame, so neither a chapter light nor a theme switch could
+  // ever reach the glass.
+  environmentPixels = environmentContext.getImageData(0, 0, targetWidth, targetHeight).data;
+  environmentPixelsWidth = targetWidth;
+  environmentPixelsHeight = targetHeight;
   environmentReady = true;
 };
 
